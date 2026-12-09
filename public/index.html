@@ -509,10 +509,10 @@ function hear(btn,opts,cb){
   const type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
   let mr;try{mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},type?{mimeType:type}:{}))}catch(e){try{mr=new MediaRecorder(stream,type?{mimeType:type}:undefined)}catch(x){mr=new MediaRecorder(stream)}}
   const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const t0=Date.now();let spoke=false,last=t0,peak=0,raf=0,src=null;
+  const t0=Date.now();let spoke=false,last=t0,peak=0,raf=0,src=null,loudMs=0,prevT=t0;
   try{src=ctx.createMediaStreamSource(stream);const an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const b=new Uint8Array(an.fftSize);
    const tick=()=>{if(mr.state!=='recording')return;an.getByteTimeDomainData(b);let m=0;for(let i=0;i<b.length;i++){const v=Math.abs(b[i]-128);if(v>m)m=v}peak=Math.max(peak,m);const now=Date.now();
-    if(m>14){spoke=true;last=now}if(opts.onLevel)opts.onLevel(Math.min(1,m/60));
+    const dt=now-prevT;prevT=now;if(m>18){loudMs+=dt;last=now;if(loudMs>350)spoke=true}if(opts.onLevel)opts.onLevel(Math.min(1,m/60));
     const live=peak>3;
     if(live&&((spoke&&now-last>850)||(!spoke&&now-t0>6000))){mr.stop();return}
     if(now-t0>(opts.max||10000)){mr.stop();return}
@@ -529,6 +529,9 @@ function hear(btn,opts,cb){
 
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const HALLU=/^(grazie( a tutti| per la visione)?|obrigad[oa]( por assistir)?|fechad[oa]|sottotitoli.*|legendas.*|amara\.org.*|thank you|you|tchau|ciao ciao)[.!]?$/i;
+const cleanTx=t=>{t=String(t||'').trim();return HALLU.test(t)?'':t};
+const noEmoji=t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\b(ha){2,}\b|\bah(ah)+\b/gi,'').replace(/\s{2,}/g,' ').trim();
 function missed(target,said){const a=norm(target.split('/')[0]),pool=norm(said),out=[];const raw=target.split(' / ')[0].replace(/[.!?,]/g,'').split(/\s+/);a.forEach((w,k)=>{const i=pool.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=(w.length>6?2:1)));if(i>-1)pool.splice(i,1);else out.push(raw[k]||w)});return out}
 function score(target,said){const a=norm(target.split('/')[0]),pool=norm(said);if(!a.length)return 0;let h=0;a.forEach(w=>{const i=pool.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=1));if(i>-1){h++;pool.splice(i,1)}});return Math.round(h/a.length*100)}
 
@@ -658,7 +661,7 @@ function addMsg(html,cls){const d=document.createElement('div');d.className='m '
 async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;document.querySelectorAll('.sugg').forEach(s=>s.remove());
  if(userText){addMsg(esc(userText),'u');hist.push({r:'Aluno',t:userText})}
  const wait=addMsg(`<div class="who">${AVS}Giulia</div><span class="dots"><span></span><span></span><span></span></span>`,'g');
- try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};
+ try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};['it','pt','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
   hist.push({r:'Giulia',t:j.it});if(userText){S.chats++;touchDay();addPts(3);chProg('c')}
   wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="it">${esc(j.it)}</div><div class="pt trn">${esc(j.pt)}</div>${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
   wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
@@ -687,7 +690,7 @@ async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando�
 function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
  vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
  quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
- hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':r.text;
+ hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,clean:true,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
   if(r.error){vState('idle','Não consegui entender. Toque na bola para tentar de novo');return}
   if(!t){vEmpty++;if(vEmpty>=3){vState('idle','Pausado. Toque na bola para continuar');return}return vListen()}
   vEmpty=0;vCap({you:t});vState('think','Giulia está pensando…');
