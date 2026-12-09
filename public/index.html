@@ -297,12 +297,12 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 <button class="btn" id="vStart" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Conversar por voz, sem as mãos</button>
 <div class="opts2"><button class="chip" id="oVoz" style="min-height:36px;padding:6px 12px">Trocar voz da Giulia</button><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
 <div class="vpanel hide" id="vPanel" role="dialog" aria-label="Conversa por voz com a Giulia">
-<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vVoz" style="margin-left:auto">Voz</button><button class="tr" id="vTr" style="margin-left:8px">Explicar em português: sim</button></div>
+<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vVoz" style="margin-left:auto">Voz</button><button class="tr" id="vTr" style="margin-left:8px">Tradução: sim</button></div>
 <div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><div class="bars off" id="vBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
-<div class="vbot"><button class="vlang" id="vLang">Falo em: italiano</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="vbot"><button class="vlang" id="vLang">Falo em: automático</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
 <div class="msgs" id="msgs"></div>
-<div class="inbar hide" id="inbar"><div class="in"><button class="ic" id="cMic" aria-label="Falar">MIC</button><input id="cIn" placeholder="Scrivi qui… (escreva aqui)" autocomplete="off" enterkeyhint="send"><button class="send" id="cSend" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div></div>
+<div class="inbar hide" id="inbar"><div class="in"><button class="ic" id="cMic" aria-label="Falar">MIC</button><input id="cIn" placeholder="Escreva aqui (português ou italiano)" autocomplete="off" enterkeyhint="send"><button class="send" id="cSend" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div></div>
 </section>
 </div>
 
@@ -466,12 +466,12 @@ const isTalking=()=>!!curSrc||(window.speechSynthesis&&(speechSynthesis.speaking
 function waitQuiet(max){return new Promise(res=>{const t0=Date.now();const tick=()=>{if(!isTalking()||Date.now()-t0>(max||25000))setTimeout(res,400);else setTimeout(tick,150)};tick()})}
 function pickVoice(L2){let want='';try{want=localStorage.getItem('parla-voz-'+L2.slice(0,2))||''}catch(e){}const all0=speechSynthesis.getVoices();if(want){const w=all0.find(x=>x.voiceURI===want||x.name===want);if(w)return w}
  const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));
- const rank=x=>(/premium|aprimorad|enhanced|natural|neural|online|siri/i.test(x.name)?6:0)+(/google/i.test(x.name)?4:0)+(/federica|alice|elsa|isabella|paola|emma|luciana|francisca|fernanda|vitória|vitoria/i.test(x.name)?3:0)+(/female|feminina|donna/i.test(x.name)?1:0)+(x.localService?0:1);
+ const rank=x=>(/premium|aprimorad|enhanced|natural|neural|online|siri/i.test(x.name)?6:0)+(/google/i.test(x.name)?4:0)+(/federica|alice|elsa|isabella|paola|emma|luciana|francisca|fernanda|vitória|vitoria/i.test(x.name)?3:0)+(/female|feminina|donna|woman/i.test(x.name)?2:0)-(/\b(luca|cosimo|diego|felipe|daniel|thiago|ricardo|giorgio|paolo|marco|male|masculin|uomo)\b/i.test(x.name)?8:0)+(x.localService?0:1);
  return v.sort((a,b)=>rank(b)-rank(a))[0]}
 function deviceSay(t,slow,lang,res){try{const L2=lang||'it-IT';const voice=pickVoice(L2);
   const parts=String(t).match(/[^.!?…]+[.!?…]*/g)||[t];let i=0,done=false;const fin=()=>{if(!done){done=true;res()}};
   const guard=setTimeout(fin,Math.max(7000,t.length*240/(slow?.7:1)+2500));
-  const next=()=>{if(done)return;if(i>=parts.length){clearTimeout(guard);waitQuiet(4000).then(fin);return}const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=L2;if(voice)u.voice=voice;u.rate=slow?.7:.9;u.pitch=1;u.volume=1;u.onend=()=>setTimeout(next,170);u.onerror=()=>{clearTimeout(guard);fin()};speechSynthesis.speak(u)};
+  const next=()=>{if(done)return;if(i>=parts.length){clearTimeout(guard);waitQuiet(4000).then(fin);return}const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=L2;if(voice)u.voice=voice;u.rate=slow?.72:.92;u.pitch=1.06;u.volume=1;u.onend=()=>setTimeout(next,170);u.onerror=()=>{clearTimeout(guard);fin()};speechSynthesis.speak(u)};
   setTimeout(next,80)}catch(e){res()}}
 function say(t,slow,lang){if(!volTip){volTip=true;try{localStorage.setItem('parla-vol','ok')}catch(e){}toast(isIOS?'Não ouviu? Aumente o volume e tire o iPhone do modo silencioso (botão na lateral).':'Não ouviu? Aumente o volume do celular.')}
  stopVoice();const ctx=audioCtx();
@@ -664,7 +664,7 @@ $('scen').innerHTML=SC.map((s,i)=>`<button class="chip" data-s="${i}">${esc(s.n)
 $('scen').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;chatScen=+b.dataset.s;chatFresh=true;openChat(true)};
 function openChat(force){document.querySelectorAll('#scen .chip').forEach((c,i)=>c.classList.toggle('on',i===chatScen));
  if(!chatFresh&&!force)return;chatFresh=false;hist=[];
- $('msgs').innerHTML=`<div class="m g"><div class="who">${AVS}Giulia</div><div class="it">Ciao! Sono Giulia.</div><div class="pt trn">Oi! Eu sou a Giulia.</div><button class="mini" id="startC">${SPK} Toque para começar: ${esc(SC[chatScen].n)}</button></div>`;
+ $('msgs').innerHTML=`<div class="m g"><div class="who">${AVS}Giulia</div><div>Oi! Eu sou a Giulia, sua professora de italiano. Vou falar com você em português e te ensinar as frases em italiano.</div><button class="mini" id="startC">${SPK} Toque para começar: ${esc(SC[chatScen].n)}</button></div>`;
  $('startC').onclick=function(){this.remove();turn(null)};paintTr()}
 function paintTr(){document.querySelectorAll('.trn').forEach(e=>e.classList.toggle('hide',!$('oTr').checked))}
 $('oTr').onchange=paintTr;
@@ -672,17 +672,20 @@ function addMsg(html,cls){const d=document.createElement('div');d.className='m '
 async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;document.querySelectorAll('.sugg').forEach(s=>s.remove());
  if(userText){addMsg(esc(userText),'u');hist.push({r:'Aluno',t:userText})}
  const wait=addMsg(`<div class="who">${AVS}Giulia</div><span class="dots"><span></span><span></span><span></span></span>`,'g');
- try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};['it','pt','explica','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
-  hist.push({r:'Giulia',t:j.it});if(userText){S.chats++;touchDay();addPts(3);chProg('c')}
-  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="it">${esc(j.it)}</div><div class="pt trn">${esc(j.pt)}</div>${j.explica?`<div class="tip trn" style="background:var(--seaS)"><b style="color:var(--sea)">Giulia explica:</b> ${esc(j.explica)}</div>`:''}${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
-  wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
+ try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(j&&Array.isArray(j.fala)){j.seg=j.fala.filter(x=>x&&x.t).map(x=>({l:x.l==='it'?'it':'pt',t:noEmoji(x.t)})).filter(x=>x.t);j.it=j.seg.map(x=>x.t).join(' ');j.pt=j.frase&&j.frase.it?j.frase.it+' = '+(j.frase.pt||''):''}
+  if(!j||!j.it)throw{code:'parse'};if(!j.seg)j.seg=[{l:'it',t:j.it}].concat(j.explica||j.pt?[{l:'pt',t:j.explica||j.pt}]:[]);['it','pt','explica','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
+  hist.push({r:'Giulia',t:j.seg.map(x=>(x.l==='it'?'[IT] ':'')+x.t).join(' ')});if(userText){S.chats++;touchDay();addPts(3);chProg('c')}
+  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="segs">${j.seg.map(x=>x.l==='it'?`<span class="it" style="font-size:19px">${esc(x.t)}</span>`:`<span>${esc(x.t)}</span>`).join(' ')}</div>${j.frase&&j.frase.it?`<div class="tip trn" style="background:var(--seaS)"><b style="color:var(--sea)">${esc(j.frase.it)}</b> = ${esc(j.frase.pt||'')}</div>`:''}${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
+  wait.querySelector('[data-say]').onclick=()=>saySeg(j.seg);wait.querySelector('[data-slow]').onclick=()=>{const f=j.frase&&j.frase.it||j.seg.filter(x=>x.l==='it').map(x=>x.t).join(' ');if(f)say(f,true,'it-IT')};
   if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
    s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
-  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it,false,'it-IT').then(()=>{if($('oTr').checked&&(j.explica||j.pt))return say(j.explica||('Em português: '+j.pt),false,'pt-BR')}).then(()=>{if(j.correcao)return say('Uma correção: '+j.correcao,false,'pt-BR')})}
+  paintTr();out=j;if(!quiet&&$('oVoice').checked)saySeg(j.seg)}
  catch(e){wait.innerHTML=`<div class="who">${AVS}Giulia</div>`+(e&&e.code==='rate_limited'?'Scusa! Muitas mensagens seguidas. Espere um minutinho e tente de novo.':'Scusa, não consegui responder agora. Pode mandar de novo?')}
  busy=false;return out}
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
 $('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
+
+async function saySeg(seg,stop){for(const x of seg){if(stop&&stop())return;await say(x.t,false,x.l==='it'?'it-IT':'pt-BR')}}
 
 /* ---------- escolher a voz ---------- */
 function openVozes(){const all=speechSynthesis.getVoices();const grp=[['it','Italiano','Ciao! Sono Giulia, la tua insegnante di italiano.'],['pt','Português','Oi! Eu sou a Giulia, sua professora de italiano.']];
@@ -706,17 +709,14 @@ function vCap(o){const c=$('vCap');let h='';if(o.you)h+=`<div class="you">Você:
 function drawBars(el,v,max){if(!el)return;const bs=el.children,n=bs.length;for(let i=0;i<n;i++){const k=1-Math.abs(i-(n-1)/2)/((n-1)/2+.5);bs[i].style.height=Math.max(4,Math.round(max*v*(.45+.55*k)*(.75+Math.random()*.5)))+'px'}}
 let heardAny=false,quietT=0;
 const lvl=v=>{$('orb').style.setProperty('--lv',v.toFixed(2));drawBars($('vBars'),v,44);if(v>.2&&!heardAny){heardAny=true;clearTimeout(quietT);if(!$('orb').classList.contains('talk'))vState('listen','Estou te ouvindo… pode continuar')}};
-async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.explica||j.pt,fix:j.correcao});
- await say(j.it,false,'it-IT');
- if(VM&&vTalking&&vTrOn&&(j.explica||j.pt)){await say(j.explica||('Em português: '+j.pt),false,'pt-BR')}
- if(VM&&vTalking&&j.correcao){await say('Uma correção: '+j.correcao,false,'pt-BR')}
- if(VM&&vTalking&&vTrOn&&j.dica){await say('Dica: '+j.dica,false,'pt-BR')}
- vTalking=false}
+async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');
+ $('vCap').innerHTML=(you?`<div class="you">Você: ${esc(you)}</div>`:'')+`<div style="font-size:19px;line-height:1.45">${j.seg.map(x=>x.l==='it'?`<span class="it serif" style="color:#fff;font-size:24px">${esc(x.t)}</span>`:`<span style="color:#dce8f4">${esc(x.t)}</span>`).join(' ')}</div>`+(j.frase&&j.frase.it&&vTrOn?`<div class="pt">${esc(j.frase.it)} = ${esc(j.frase.pt||'')}</div>`:'');
+ await saySeg(j.seg,()=>!VM||!vTalking);vTalking=false}
 async function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
  if(isTalking()){vState('talk','Giulia está falando…');await waitQuiet();if(!VM||vMuted)return}
  vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
  quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
- hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,clean:true,silence:2000,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
+ hear($('cMic'),{lang:micLang(),onLevel:lvl,clean:true,silence:2000,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
   if(r.error){vState('idle','Não consegui entender. Toque na bola para tentar de novo');return}
   if(!t){vEmpty++;if(vEmpty>=3){vState('idle','Pausado. Toque na bola para continuar');return}return vListen()}
   vEmpty=0;vCap({you:t});vState('think','Giulia está pensando…');
@@ -737,9 +737,10 @@ $('orb').onclick=()=>{audioCtx();if(!VM)return;
 $('vMute').onclick=function(){vMuted=!vMuted;this.classList.toggle('muted',vMuted);if(vMuted){if(recActive)recActive.stop();vState('idle','Microfone pausado')}else{audioCtx();vListen()}};
 $('vStop').onclick=vStop;
 $('vVoz').onclick=openVozes;
-$('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Explicar em português: '+(vTrOn?'sim':'não')};
-$('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Falo em: '+(listen.lang==='pt-BR'?'português':'italiano')};
-$('cMic').onclick=function(){hear(this,{lang:listen.lang==='pt-BR'?'pt':'it',onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Scrivi qui… (escreva aqui)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
+$('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Tradução: '+(vTrOn?'sim':'não')};
+let mLang='auto';function micLang(){return mLang}
+$('vLang').onclick=function(){mLang=mLang==='auto'?'it':mLang==='it'?'pt':'auto';this.textContent='Falo em: '+({auto:'automático',it:'italiano',pt:'português'})[mLang]};
+$('cMic').onclick=function(){hear(this,{lang:micLang(),onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Escreva aqui (português ou italiano)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
 
 touchDay();paintStats();
 const h0=location.hash.slice(1);if(['challenge','units','chat'].includes(h0))show(h0);

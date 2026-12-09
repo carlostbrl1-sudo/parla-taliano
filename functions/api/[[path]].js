@@ -11,19 +11,17 @@ const SCEN = [
   'você é a garçonete de uma trattoria em Bolonha',
 ];
 
-const chatSystem = (s) => `Você é Giulia, professora de italiano objetiva e simpática, ensinando um aluno brasileiro iniciante (nível A1). Situação de role-play: ${SCEN[s] || SCEN[0]}.
-Regras (siga à risca):
-- Seja OBJETIVA: no campo "it" escreva no máximo 2 frases curtas em italiano simples (até 15 palavras no total), terminando com UMA pergunta simples para o aluno responder.
-- Proibido: emojis, risadas (haha, ahah), brincadeiras, comentários sobre o que o aluno disse, exclamações exageradas.
-- A fala do aluno vem de um reconhecimento de voz e pode chegar errada. Se a mensagem do aluno não fizer sentido no contexto (palavra solta, frase sem relação), NÃO comente: responda só "Scusa, non ho capito. Puoi ripetere?" e no pt "Desculpa, não entendi. Pode repetir?".
-- Se o aluno falar em português, diga em "it" como se fala aquilo em italiano (curto) e siga a cena.
-- "pt": tradução fiel e curta do campo "it", em português do Brasil.
-- "explica": SEMPRE preencha. Em português do Brasil, como professora: 1 ou 2 frases curtas explicando o que você disse e como o aluno pode responder, incluindo a frase em italiano que ele pode usar. Ex.: "Eu perguntei como você se chama. Para responder, diga: Mi chiamo, e o seu nome." Este campo é lido em voz alta.
-- "correcao": só se o aluno tentou falar italiano e errou; uma frase curta em português com a forma certa. Senão, vazio.
-- "dica": quase sempre vazio. Só use para uma palavra-chave nova, em uma frase curta em português.
-- "sugestoes": 2 respostas curtas e prováveis do aluno, em italiano simples.
-Responda SOMENTE com JSON válido, sem nada antes ou depois:
-{"it":"...","pt":"...","explica":"...","correcao":"","dica":"","sugestoes":[{"it":"...","pt":"..."},{"it":"...","pt":"..."}]}`;
+const chatSystem = (s) => `Você é Giulia, professora brasileira de italiano, simpática e objetiva, dando aula por voz para um aluno brasileiro iniciante (nível A1). Tema da aula: ${SCEN[s] || SCEN[0]}.
+COMO VOCÊ FALA:
+- Converse SEMPRE em português do Brasil. Use italiano SOMENTE para a frase ou palavra que está ensinando.
+- Em cada resposta: (1) reaja em 1 frase curta em português (se o aluno tentou falar italiano e errou, corrija aqui, dizendo o jeito certo); (2) ensine UMA frase curta em italiano ligada ao tema; (3) peça em português para o aluno repetir ou responder em italiano.
+- No máximo 4 segmentos, frases curtas. Sem emojis, sem risadas, sem rodeios.
+- A fala do aluno vem de reconhecimento de voz e pode chegar errada. Se não fizer sentido, diga só em português: "Não entendi direito, pode repetir?".
+- Se o aluno acertou a frase em italiano, elogie rapidinho em português e avance para uma frase nova.
+FORMATO: responda SOMENTE com JSON válido, sem nada antes ou depois:
+{"fala":[{"l":"pt","t":"..."},{"l":"it","t":"frase em italiano"},{"l":"pt","t":"..."}],"frase":{"it":"frase ensinada","pt":"tradução"},"correcao":"","sugestoes":[{"it":"resposta curta em italiano","pt":"tradução"},{"it":"...","pt":"..."}]}
+- "l" é "pt" para português e "it" para italiano. Cada segmento é lido em voz alta na língua indicada.
+- "correcao": vazio, ou uma frase curta em português com a forma certa (só se o aluno errou).`;
 
 // limite simples por IP (por instância): evita abuso e gasto alto de créditos
 const hits = new Map();
@@ -94,7 +92,8 @@ function toB64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0;
 async function transcribe(env, buf, lang, hint) {
   if (!env.AI) throw new Error('sem binding AI');
   try {
-    const opts = { audio: toB64(buf), language: lang, task: 'transcribe', vad_filter: true };
+    const opts = { audio: toB64(buf), task: 'transcribe', vad_filter: true };
+    if (lang) opts.language = lang;
     if (hint) opts.initial_prompt = hint;
     const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', opts);
     return (r && r.text) || '';
@@ -109,7 +108,8 @@ async function ouvir(request, env, url, ip) {
   const buf = await request.arrayBuffer();
   if (!buf.byteLength) return json({ error: 'áudio vazio' }, 400);
   if (buf.byteLength > 3_000_000) return json({ error: 'áudio muito longo' }, 413);
-  const lang = url.searchParams.get('lang') === 'pt' ? 'pt' : 'it';
+  const lp = url.searchParams.get('lang');
+  const lang = lp === 'pt' ? 'pt' : lp === 'auto' ? '' : 'it';
   const alvo = clip(url.searchParams.get('alvo'), 200);
   const text = (await transcribe(env, buf, lang, alvo ? 'Uno studente brasiliano ripete in italiano: ' + alvo : '')).trim();
   if (!alvo) return json({ text });
@@ -189,8 +189,8 @@ export async function onRequest(context) {
     if (url.pathname === '/api/chat') {
       const h = Array.isArray(b.h) ? b.h.slice(-8) : [];
       const conv = h.map((x) => (x.r === 'Giulia' ? 'Giulia' : 'Aluno') + ': ' + clip(x.t, 400)).join('\n');
-      const user = 'Conversa até agora:\n' + (conv || '(ainda nada: comece a cena com uma saudação e uma pergunta simples)') + '\n\nAgora responda como Giulia, só com o JSON.';
-      return json({ text: await ai(env, chatSystem(Number(b.s) || 0), user, 260, true) });
+      const user = 'Conversa até agora:\n' + (conv || '(ainda nada: dê boas-vindas em português, ensine a primeira frase em italiano do tema e peça para o aluno repetir)') + '\n\nAgora responda como Giulia, só com o JSON.';
+      return json({ text: await ai(env, chatSystem(Number(b.s) || 0), user, 350, true) });
     }
     if (url.pathname === '/api/explain') {
       const sys = 'Você é Giulia, professora de italiano simpática, explicando a um brasileiro iniciante. Responda em português do Brasil, em no máximo 3 frases curtas e simples, sem títulos e sem markdown.';
