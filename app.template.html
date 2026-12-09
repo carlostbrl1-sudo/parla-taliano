@@ -452,16 +452,17 @@ const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.te
 let volTip=false;try{volTip=localStorage.getItem('parla-vol')==='ok'}catch(e){}
 // voz: primeiro a voz natural de IA (servidor, com cache); se falhar, a voz do próprio aparelho
 let curSrc=null,natOk=true,natFails=0;
-function stopVoice(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}}
+function stopVoice(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}
+const isTalking=()=>!!curSrc||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+function waitQuiet(max){return new Promise(res=>{const t0=Date.now();const tick=()=>{if(!isTalking()||Date.now()-t0>(max||25000))setTimeout(res,400);else setTimeout(tick,150)};tick()})}
 function pickVoice(L2){const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));
  const rank=x=>(/premium|aprimorad|enhanced|natural|neural|online|siri/i.test(x.name)?6:0)+(/google/i.test(x.name)?4:0)+(/federica|alice|elsa|isabella|paola|emma|luciana|francisca|fernanda|vitória|vitoria/i.test(x.name)?3:0)+(/female|feminina|donna/i.test(x.name)?1:0)+(x.localService?0:1);
  return v.sort((a,b)=>rank(b)-rank(a))[0]}
 function deviceSay(t,slow,lang,res){try{const L2=lang||'it-IT';const voice=pickVoice(L2);
   const parts=String(t).match(/[^.!?…]+[.!?…]*/g)||[t];let i=0,done=false;const fin=()=>{if(!done){done=true;res()}};
-  const guard=setTimeout(fin,Math.max(5000,t.length*170/(slow?.7:1)));
-  speechSynthesis.cancel();
-  const next=()=>{if(done)return;if(i>=parts.length){clearTimeout(guard);fin();return}const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=L2;if(voice)u.voice=voice;u.rate=slow?.7:.9;u.pitch=1;u.volume=1;u.onend=()=>setTimeout(next,170);u.onerror=()=>{clearTimeout(guard);fin()};speechSynthesis.speak(u)};
-  next()}catch(e){res()}}
+  const guard=setTimeout(fin,Math.max(7000,t.length*240/(slow?.7:1)+2500));
+  const next=()=>{if(done)return;if(i>=parts.length){clearTimeout(guard);waitQuiet(4000).then(fin);return}const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang=L2;if(voice)u.voice=voice;u.rate=slow?.7:.9;u.pitch=1;u.volume=1;u.onend=()=>setTimeout(next,170);u.onerror=()=>{clearTimeout(guard);fin()};speechSynthesis.speak(u)};
+  setTimeout(next,80)}catch(e){res()}}
 function say(t,slow,lang){if(!volTip){volTip=true;try{localStorage.setItem('parla-vol','ok')}catch(e){}toast(isIOS?'Não ouviu? Aumente o volume e tire o iPhone do modo silencioso (botão na lateral).':'Não ouviu? Aumente o volume do celular.')}
  stopVoice();const ctx=audioCtx();
  return new Promise(res=>{
@@ -687,7 +688,8 @@ async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando�
  if(VM&&vTalking&&j.correcao){await say('Uma correção: '+j.correcao,false,'pt-BR')}
  if(VM&&vTalking&&vTrOn&&j.dica){await say('Dica: '+j.dica,false,'pt-BR')}
  vTalking=false}
-function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
+async function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
+ if(isTalking()){vState('talk','Giulia está falando…');await waitQuiet();if(!VM||vMuted)return}
  vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
  quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
  hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,clean:true,silence:2000,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
