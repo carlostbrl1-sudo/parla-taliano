@@ -503,15 +503,15 @@ function hear(btn,opts,cb){
  const ctx=audioCtx();
  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(stream=>{
   const type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-  let mr;try{mr=new MediaRecorder(stream,type?{mimeType:type}:undefined)}catch(e){mr=new MediaRecorder(stream)}
+  let mr;try{mr=new MediaRecorder(stream,Object.assign({audioBitsPerSecond:32000},type?{mimeType:type}:{}))}catch(e){try{mr=new MediaRecorder(stream,type?{mimeType:type}:undefined)}catch(x){mr=new MediaRecorder(stream)}}
   const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const t0=Date.now();let spoke=false,last=t0,peak=0,raf=0,src=null;
   try{src=ctx.createMediaStreamSource(stream);const an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const b=new Uint8Array(an.fftSize);
    const tick=()=>{if(mr.state!=='recording')return;an.getByteTimeDomainData(b);let m=0;for(let i=0;i<b.length;i++){const v=Math.abs(b[i]-128);if(v>m)m=v}peak=Math.max(peak,m);const now=Date.now();
     if(m>14){spoke=true;last=now}if(opts.onLevel)opts.onLevel(Math.min(1,m/60));
     const live=peak>3;
-    if(live&&((spoke&&now-last>1400)||(!spoke&&now-t0>7000))){mr.stop();return}
-    if(now-t0>(opts.max||12000)){mr.stop();return}
+    if(live&&((spoke&&now-last>850)||(!spoke&&now-t0>6000))){mr.stop();return}
+    if(now-t0>(opts.max||10000)){mr.stop();return}
     raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}catch(e){setTimeout(()=>mr.state==='recording'&&mr.stop(),7000)}
   mr.onstop=async()=>{cancelAnimationFrame(raf);if(opts.onLevel)opts.onLevel(0);try{src&&src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');recActive=null;
    if(peak>3&&!spoke){cb({text:'',empty:true});return}
@@ -525,6 +525,7 @@ function hear(btn,opts,cb){
 
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
 function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function missed(target,said){const a=norm(target.split('/')[0]),pool=norm(said),out=[];const raw=target.split(' / ')[0].replace(/[.!?,]/g,'').split(/\s+/);a.forEach((w,k)=>{const i=pool.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=(w.length>6?2:1)));if(i>-1)pool.splice(i,1);else out.push(raw[k]||w)});return out}
 function score(target,said){const a=norm(target.split('/')[0]),pool=norm(said);if(!a.length)return 0;let h=0;a.forEach(w=>{const i=pool.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=1));if(i>-1){h++;pool.splice(i,1)}});return Math.round(h/a.length*100)}
 
 async function api(kind,body){const r=await fetch('/api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'http'};const j=await r.json();return j.text||''}
@@ -590,12 +591,15 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
    if(r.error){setT('Não consegui conferir agora',r.error==='rate'?'Muitas tentativas seguidas. Espere um pouco e tente de novo.':'Verifique a internet e toque no microfone de novo.');return}
    if(!r.text){setT('Não ouvi nada','Fale mais perto do celular e um pouco mais alto. Toque no microfone de novo.');return}
    m.classList.remove('hide');m.firstChild.style.width=(r.score||0)+'%';m.firstChild.style.background=r.ok?'var(--ok)':'var(--red)';
-   if(r.ok){setT(shuf(['Perfetto! Parabéns!','Bravissimo! Falou certinho!','Ottimo! Pronúncia ótima!'])[0],'Você disse: “'+r.text+'”');
-    cheer();if(!gotB){gotB=true;L.xp+=3;chProg('b')}say(shuf(['Perfetto!','Bravissimo!','Ottimo!'])[0]);
+   if(r.ok){const w=shuf(['Perfetto!','Bravissima!','Ottimo!'])[0];setT(w+' Parabéns!','Você disse: “'+r.text+'”');
+    cheer();if(!gotB){gotB=true;L.xp+=3;chProg('b')}
+    say(w,false,'it-IT').then(()=>say('Parabéns, falou certinho!',false,'pt-BR'));
     setFoot('good','Muito bem!<small>Pode seguir para a próxima frase.</small>','Continuar');return}
-   tries++;setT('Quase! Vamos corrigir','Você disse: “'+r.text+'”');
-   fx.innerHTML='<b>Giulia:</b> '+esc(r.feedback||('O certo é “'+first(p[0])+'”, que se fala ['+p[1]+']. Ouça e tente de novo.'));fx.classList.remove('hide');
-   setTimeout(()=>say(first(p[0]),true),400);
+   tries++;const miss=missed(first(p[0]),r.text);
+   const fala=(r.score||0)>=40&&miss.length&&miss.length<=2?'Quase! A palavra '+miss.join(' e ')+' não saiu certa. Escuta e repete comigo:':shuf(['Vamos de novo. Escuta com atenção e repete:','Quase lá! Ouve como se fala e tenta de novo:'])[0];
+   setT('Quase! Vamos corrigir','Você disse: “'+r.text+'”');
+   fx.innerHTML='<b>Giulia:</b> '+esc(fala)+' <b>'+esc(first(p[0]))+'</b> ['+esc(p[1])+']';fx.classList.remove('hide');
+   say(fala,false,'pt-BR').then(()=>say(first(p[0]),true,'it-IT'));
    if(tries>=3)$('skipB').classList.remove('hide')})};
   $('skipB').onclick=()=>{L.i++;render()};
   $('why').onclick=async function(){this.disabled=true;$('exp').innerHTML='<span class="dots"><span></span><span></span><span></span></span>';

@@ -84,12 +84,14 @@ async function claude(env, system, user, maxTokens) {
 // ---------- ouvir: transcreve a fala (Whisper no Workers AI) e corrige a pronúncia ----------
 const norm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
 function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
-function score(target, said) { const a = norm(String(target).split(' / ')[0]), pool = norm(said); if (!a.length) return 0; let h = 0; a.forEach((w) => { const i = pool.findIndex((x) => x === w || (w.length > 3 && lev(x, w) <= 1)); if (i > -1) { h++; pool.splice(i, 1); } }); return Math.round((h / a.length) * 100); }
+function score(target, said) { const a = norm(String(target).split(' / ')[0]), pool = norm(said); if (!a.length) return 0; let h = 0; a.forEach((w) => { const i = pool.findIndex((x) => x === w || (w.length > 3 && lev(x, w) <= (w.length > 6 ? 2 : 1))); if (i > -1) { h++; pool.splice(i, 1); } }); return Math.round((h / a.length) * 100); }
 function toB64(buf) { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
-async function transcribe(env, buf, lang) {
+async function transcribe(env, buf, lang, hint) {
   if (!env.AI) throw new Error('sem binding AI');
   try {
-    const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: toB64(buf), language: lang, task: 'transcribe' });
+    const opts = { audio: toB64(buf), language: lang, task: 'transcribe', vad_filter: true };
+    if (hint) opts.initial_prompt = hint;
+    const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', opts);
     return (r && r.text) || '';
   } catch (e) {
     console.log('turbo falhou', String(e));
@@ -103,13 +105,13 @@ async function ouvir(request, env, url, ip) {
   if (!buf.byteLength) return json({ error: 'áudio vazio' }, 400);
   if (buf.byteLength > 3_000_000) return json({ error: 'áudio muito longo' }, 413);
   const lang = url.searchParams.get('lang') === 'pt' ? 'pt' : 'it';
-  const text = (await transcribe(env, buf, lang)).trim();
   const alvo = clip(url.searchParams.get('alvo'), 200);
+  const text = (await transcribe(env, buf, lang, alvo ? 'Uno studente brasiliano ripete in italiano: ' + alvo : '')).trim();
   if (!alvo) return json({ text });
   const sc = score(alvo, text);
-  const ok = sc >= 80;
+  const ok = sc >= 75;
   let feedback = '';
-  if (!ok && text && (env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) && !limited(ip, 30)) {
+  if (url.searchParams.get('fb') === '1' && !ok && text && (env.ANTHROPIC_API_KEY || env.GEMINI_API_KEY) && !limited(ip, 30)) {
     const sys = 'Você é Giulia, professora de italiano paciente e animada, corrigindo a pronúncia de um aluno brasileiro iniciante. Responda em português do Brasil, no máximo 2 frases curtas, gentis e práticas, sem markdown e sem aspas desnecessárias.';
     const user = `Frase que o aluno devia dizer: "${alvo}" (significa "${clip(url.searchParams.get('pt'), 120)}"; pronúncia aproximada para brasileiros: [${clip(url.searchParams.get('pr'), 120)}]).\nO reconhecimento de voz entendeu: "${clip(text, 200)}".\nDiga qual parte saiu diferente e como falar certo, usando a pronúncia aproximada.`;
     try { feedback = (await ai(env, sys, user, 160, false)).trim(); } catch (e) { console.log(String(e)); }
