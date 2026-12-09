@@ -149,6 +149,26 @@ async function voz(request, env, url, ip, ctx) {
   const hit = await cache.match(key);
   if (hit) return hit;
   if (limited(ip + ':voz', 120)) return json({ error: 'limite' }, 429);
+  // 1º: Google Cloud Text-to-Speech (voz feminina natural; cota grátis mensal)
+  if (env.GOOGLE_TTS_KEY) {
+    const lc = lang === 'it' ? 'it-IT' : 'pt-BR';
+    const names = [lc + '-Chirp3-HD-Aoede', lc + '-Neural2-A', lc + '-Wavenet-A'];
+    for (const name of names) {
+      try {
+        const g = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + env.GOOGLE_TTS_KEY, {
+          method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ input: { text }, voice: { languageCode: lc, name }, audioConfig: { audioEncoding: 'MP3', speakingRate: 0.95 } }),
+        });
+        if (!g.ok) { console.log('google tts', name, g.status, (await g.text()).slice(0, 200)); continue; }
+        const d = await g.json();
+        if (d.audioContent) {
+          const res = new Response(b64ToBuf(d.audioContent), { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'public, max-age=31536000, immutable' } });
+          ctx.waitUntil(cache.put(key, res.clone()));
+          return res;
+        }
+      } catch (e) { console.log('google tts', String(e)); }
+    }
+  }
   const models = (env.TTS_MODEL || 'google/gemini-3.8-flash-lite-tts,openai/tts-1').split(',');
   const errs = [];
   let a = null;
