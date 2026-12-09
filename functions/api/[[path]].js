@@ -142,14 +142,20 @@ async function voz(request, env, url, ip, ctx) {
   const hit = await cache.match(key);
   if (hit) return hit;
   if (limited(ip + ':voz', 120)) return json({ error: 'limite' }, 429);
-  const model = env.TTS_MODEL || 'google/gemini-3.8-flash-lite-tts';
-  const voice = env.TTS_VOICE || 'Aoede';
-  const style = lang === 'it' ? 'Fale em italiano, como uma professora simpática e calma de Roma, com pronúncia clara e natural: ' : 'Fale em português do Brasil, de forma simpática e clara: ';
-  let r;
-  if (model.startsWith('google/')) r = await env.AI.run(model, { text: style + text, voice });
-  else if (model.startsWith('openai/')) r = await env.AI.run(model, { input: text, voice: env.TTS_VOICE || 'nova', response_format: 'mp3' });
-  else r = await env.AI.run(model, { text, voice_id: voice, output_format: 'mp3' });
-  const a = await toAudio(r);
+  const models = (env.TTS_MODEL || 'google/gemini-3.8-flash-lite-tts,openai/tts-1').split(',');
+  const errs = [];
+  let a = null;
+  for (const model of models) {
+    try {
+      let r;
+      if (model.startsWith('google/')) r = await env.AI.run(model, { text, voice: env.TTS_VOICE || 'Aoede' });
+      else if (model.startsWith('openai/')) r = await env.AI.run(model, { input: text, voice: 'nova', response_format: 'mp3' });
+      else r = await env.AI.run(model, { text, voice_id: env.TTS_VOICE || 'Sarah', output_format: 'mp3' });
+      a = await toAudio(r);
+      break;
+    } catch (e) { errs.push(model + ': ' + String(e).slice(0, 200)); }
+  }
+  if (!a) return json({ error: 'voz indisponível', detail: errs }, 502);
   const res = new Response(a.buf, { headers: { 'content-type': a.type, 'cache-control': 'public, max-age=31536000, immutable' } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return res;
