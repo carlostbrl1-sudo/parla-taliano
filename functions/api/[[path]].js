@@ -117,11 +117,53 @@ async function ouvir(request, env, url, ip) {
   return json({ text, score: sc, ok, feedback });
 }
 
+
+// ---------- voz natural da Giulia (TTS de IA no Cloudflare), com cache ----------
+function b64ToBuf(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+async function toAudio(r) {
+  if (!r) throw new Error('sem resposta');
+  if (r instanceof ReadableStream) return { buf: await new Response(r).arrayBuffer(), type: 'audio/mpeg' };
+  if (r instanceof ArrayBuffer) return { buf: r, type: 'audio/mpeg' };
+  if (r instanceof Uint8Array) return { buf: r.buffer, type: 'audio/mpeg' };
+  const a = r.audio || (r.result && r.result.audio);
+  if (typeof a === 'string') {
+    if (/^https?:\/\//.test(a)) { const f = await fetch(a); if (!f.ok) throw new Error('áudio ' + f.status); return { buf: await f.arrayBuffer(), type: f.headers.get('content-type') || 'audio/wav' }; }
+    return { buf: b64ToBuf(a.replace(/^data:[^,]+,/, '')), type: 'audio/mpeg' };
+  }
+  throw new Error('formato de áudio desconhecido');
+}
+async function voz(request, env, url, ip, ctx) {
+  const text = clip(url.searchParams.get('t'), 400).trim();
+  const lang = url.searchParams.get('l') === 'pt' ? 'pt' : 'it';
+  if (!text) return json({ error: 'texto vazio' }, 400);
+  if (!env.AI) return json({ error: 'sem IA' }, 501);
+  const cache = caches.default;
+  const key = new Request(url.toString(), { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  if (limited(ip + ':voz', 120)) return json({ error: 'limite' }, 429);
+  const model = env.TTS_MODEL || 'google/gemini-3.8-flash-lite-tts';
+  const voice = env.TTS_VOICE || 'Aoede';
+  const style = lang === 'it' ? 'Fale em italiano, como uma professora simpática e calma de Roma, com pronúncia clara e natural: ' : 'Fale em português do Brasil, de forma simpática e clara: ';
+  let r;
+  if (model.startsWith('google/')) r = await env.AI.run(model, { text: style + text, voice });
+  else if (model.startsWith('openai/')) r = await env.AI.run(model, { input: text, voice: env.TTS_VOICE || 'nova', response_format: 'mp3' });
+  else r = await env.AI.run(model, { text, voice_id: voice, output_format: 'mp3' });
+  const a = await toAudio(r);
+  const res = new Response(a.buf, { headers: { 'content-type': a.type, 'cache-control': 'public, max-age=31536000, immutable' } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return res;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  if (request.method !== 'POST') return json({ error: 'método' }, 405);
   const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (url.pathname === '/api/voz' && request.method === 'GET') {
+    try { return await voz(request, env, url, ip, context); }
+    catch (e) { console.log('voz', String(e)); return json({ error: 'voz indisponível' }, 502); }
+  }
+  if (request.method !== 'POST') return json({ error: 'método' }, 405);
   if (url.pathname === '/api/ouvir') {
     try { return await ouvir(request, env, url, ip); }
     catch (e) { console.log(String(e)); return json({ error: 'Não consegui entender o áudio' }, 502); }

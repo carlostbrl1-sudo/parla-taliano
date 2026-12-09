@@ -261,22 +261,42 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 .opts2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
 .opts2 label{display:flex;gap:6px;align-items:center;min-height:36px}
 .opts2 input{width:18px;height:18px;accent-color:var(--red)}
-.vpanel{position:fixed;left:0;right:0;bottom:calc(70px + env(safe-area-inset-bottom));z-index:7;background:var(--paper);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:20px 16px 22px;text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.15)}
-.orb{width:110px;height:110px;margin:0 auto 10px;border-radius:50%;background:var(--seaS);display:grid;place-items:center}
-.orb span{width:64px;height:64px;border-radius:50%;background:var(--sea);transition:transform .2s}
-.orb.listen span{background:var(--red);animation:pulse 1.1s infinite}
-.orb.think span{background:var(--lemon);animation:bl 1s infinite}
-.orb.talk span{background:var(--sea);animation:talk .5s infinite alternate}
-@keyframes talk{to{transform:scale(1.2)}}
-.vst{font-family:Fraunces;font-weight:800;font-size:21px;margin:0}.vtx{color:var(--mute);min-height:24px;margin:4px 0 14px;font-size:15px}
+.vpanel{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 45%,#0f2a47 0%,#07111d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));animation:up .25s}
+.vtop{width:100%;max-width:560px;display:flex;align-items:center;gap:10px}
+.vtop .av{width:40px;height:40px}.vtop b{font-family:Fraunces;font-size:19px}.vtop small{display:block;color:#9fb6cc;font-size:13px}
+.vtop .tr{margin-left:auto;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:800;color:#dce8f4}
+.vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;width:100%;max-width:560px}
+.orb{--lv:0;position:relative;width:min(62vw,270px);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:scale(calc(1 + var(--lv)*.22));transition:transform .08s linear;
+ background:radial-gradient(circle at 30% 25%,#8fb8ff 0%,#4f7be0 35%,#2a56c8 60%,#1b3f99 100%);box-shadow:0 0 60px rgba(79,123,224,.45),0 0 140px rgba(79,123,224,.2);cursor:pointer}
+.orb::before,.orb::after{content:"";position:absolute;inset:-30%;border-radius:45%;background:radial-gradient(ellipse at 50% 70%,rgba(255,255,255,.95) 0%,rgba(230,238,255,.7) 25%,transparent 55%);animation:swirl 9s linear infinite;opacity:.85}
+.orb::after{inset:-40%;background:radial-gradient(ellipse at 40% 30%,rgba(120,170,255,.8) 0%,transparent 50%);animation-duration:13s;animation-direction:reverse;opacity:.7}
+@keyframes swirl{to{transform:rotate(360deg)}}
+.orb.listen{box-shadow:0 0 70px rgba(120,180,255,.6),0 0 160px rgba(120,180,255,.3)}
+.orb.think::before{animation-duration:2.5s}.orb.think{animation:bl 1.4s infinite}
+.orb.talk{animation:talk .45s infinite alternate}.orb.talk::before{animation-duration:4s}
+.orb.idle{filter:saturate(.4) brightness(.7)}
+@keyframes talk{to{transform:scale(1.08)}}
+.vst{font-family:Nunito;font-weight:800;font-size:17px;margin:0;color:#cfe0f1;text-align:center}
+.vcap{min-height:96px;text-align:center;width:100%}
+.vcap .it{color:#fff;font-size:24px;line-height:1.25;text-wrap:balance}
+.vcap .pt{color:#ffb4a6;font-size:15px;margin-top:6px}
+.vcap .you{color:#9fb6cc;font-size:15px;margin-bottom:8px}
+.vcap .fixv{color:#ffd98a;font-size:14.5px;margin-top:8px}
+.vbot{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;max-width:560px}
+.vb{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#1c2633;color:#fff;border:1px solid rgba(255,255,255,.12)}
+.vb svg{width:26px;height:26px}.vb.x{background:#f3f3f3;color:#111}.vb.muted{background:#e04e39}
+.vlang{min-height:50px;padding:0 18px;border-radius:99px;background:#1c2633;border:1px solid rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:14.5px}
 </style>
 <section id="v-chat" class="hide">
 <div class="gHead"><div class="gAv" id="gAvBig"></div><div><h2>Giulia</h2><p>Professora de italiano · online</p></div></div>
 <div class="scen" id="scen"></div>
 <button class="btn" id="vStart" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Conversar por voz, sem as mãos</button>
 <div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
-<div class="vpanel hide" id="vPanel"><div class="orb" id="orb"><span></span></div><p class="vst" id="vSt">Ouvindo…</p><p class="vtx" id="vTx"></p>
-<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="chip" id="vLang">Vou falar em: italiano</button><button class="chip" id="vStop">Encerrar</button></div></div>
+<div class="vpanel hide" id="vPanel" role="dialog" aria-label="Conversa por voz com a Giulia">
+<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vTr">Tradução: ligada</button></div>
+<div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
+<div class="vbot"><button class="vlang" id="vLang">Falo em: italiano</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+</div>
 <div class="msgs" id="msgs"></div>
 <div class="inbar hide" id="inbar"><div class="in"><button class="ic" id="cMic" aria-label="Falar">MIC</button><input id="cIn" placeholder="Scrivi qui… (escreva aqui)" autocomplete="off" enterkeyhint="send"><button class="send" id="cSend" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div></div>
 </section>
@@ -399,9 +419,22 @@ let AI=true;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ua=navigator.userAgent,isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&'ontouchend' in document),isAndroid=/Android/i.test(ua);
 let volTip=false;try{volTip=localStorage.getItem('parla-vol')==='ok'}catch(e){}
+// voz: primeiro a voz natural de IA (servidor, com cache); se falhar, a voz do próprio aparelho
+let curSrc=null,natOk=true,natFails=0;
+function stopVoice(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{speechSynthesis.cancel()}catch(e){}}
+function deviceSay(t,slow,lang,res){try{const L2=lang||'it-IT';const u=new SpeechSynthesisUtterance(t);u.lang=L2;let ok=false;const fin=()=>{if(!ok){ok=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(4000,t.length*140/(slow?.7:1)));u.rate=slow?.72:.95;u.pitch=1.05;
+  const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));
+  const rank=x=>(/premium|enhanced|natural|neural|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?3:0)+(/federica|alice|elsa|isabella|luciana|francisca|paola/i.test(x.name)?2:0)+(x.localService?0:1);
+  const best=v.sort((a,b)=>rank(b)-rank(a))[0];if(best)u.voice=best;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){res()}}
 function say(t,slow,lang){if(!volTip){volTip=true;try{localStorage.setItem('parla-vol','ok')}catch(e){}toast(isIOS?'Não ouviu? Aumente o volume e tire o iPhone do modo silencioso (botão na lateral).':'Não ouviu? Aumente o volume do celular.')}
- return new Promise(res=>{try{const L2=lang||'it-IT';const u=new SpeechSynthesisUtterance(t);u.lang=L2;let ok=false;const fin=()=>{if(!ok){ok=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(4000,t.length*140/(slow?.7:1)));u.rate=slow?.7:.92;
-  const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));const best=v.find(x=>/google|natural|premium|enhanced|alice|federica|elsa|luciana|francisca/i.test(x.name))||v[0];if(best)u.voice=best;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Áudio indisponível neste aparelho');res()}})}
+ stopVoice();const ctx=audioCtx();
+ return new Promise(res=>{
+  if(!natOk||!ctx||!window.fetch){deviceSay(t,slow,lang,res);return}
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),7000);
+  fetch('/api/voz?'+new URLSearchParams({t,l:(lang||'it').slice(0,2)}),{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+   .then(b=>new Promise((ok,ko)=>ctx.decodeAudioData(b,ok,ko)))
+   .then(buf=>{clearTimeout(to);natFails=0;const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=slow?.8:1;s.connect(ctx.destination);curSrc=s;s.onended=()=>{if(curSrc===s)curSrc=null;res()};s.start()})
+   .catch(()=>{clearTimeout(to);if(++natFails>=2)natOk=false;deviceSay(t,slow,lang,res)})})}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 
 function modal(title,html,okTxt,onOk,ico,bg,fg){$('mIco').innerHTML=ico||MIC;$('mIco').style.background=bg||'';$('mIco').style.color=fg||'';$('mTitle').textContent=title;$('mBody').innerHTML=html;$('mOk').textContent=okTxt;$('mModal').classList.remove('hide');
@@ -443,12 +476,12 @@ function hear(btn,opts,cb){
   const t0=Date.now();let spoke=false,last=t0,peak=0,raf=0,src=null;
   try{src=ctx.createMediaStreamSource(stream);const an=ctx.createAnalyser();an.fftSize=1024;src.connect(an);const b=new Uint8Array(an.fftSize);
    const tick=()=>{if(mr.state!=='recording')return;an.getByteTimeDomainData(b);let m=0;for(let i=0;i<b.length;i++){const v=Math.abs(b[i]-128);if(v>m)m=v}peak=Math.max(peak,m);const now=Date.now();
-    if(m>14){spoke=true;last=now}
+    if(m>14){spoke=true;last=now}if(opts.onLevel)opts.onLevel(Math.min(1,m/60));
     const live=peak>3;
     if(live&&((spoke&&now-last>1400)||(!spoke&&now-t0>7000))){mr.stop();return}
     if(now-t0>(opts.max||12000)){mr.stop();return}
     raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}catch(e){setTimeout(()=>mr.state==='recording'&&mr.stop(),7000)}
-  mr.onstop=async()=>{cancelAnimationFrame(raf);try{src&&src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');recActive=null;
+  mr.onstop=async()=>{cancelAnimationFrame(raf);if(opts.onLevel)opts.onLevel(0);try{src&&src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');recActive=null;
    if(peak>3&&!spoke){cb({text:'',empty:true});return}
    const blob=new Blob(chunks,{type:mr.mimeType||type||'audio/webm'});if(!blob.size){cb({text:'',empty:true});return}
    opts.onBusy&&opts.onBusy();
@@ -596,26 +629,38 @@ async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;d
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
 $('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
 
-/* ---------- modo voz sem as mãos ---------- */
-let VM=false,vEmpty=0;
+/* ---------- modo voz em tela cheia (estilo ChatGPT) ---------- */
+let VM=false,vEmpty=0,vMuted=false,vTrOn=true,vTalking=false;
+$('vAv').innerHTML=GIULIA;
 function vState(k,t){$('orb').className='orb '+k;$('vSt').textContent=t}
-function vListen(){if(!VM)return;vState('listen','Ouvindo… pode falar');$('vTx').textContent='';
- hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onBusy:()=>vState('think','Entendendo…')},async r=>{if(!VM)return;const t=r.error?'':r.text;
-  if(r.error){vState('','Não consegui entender. Toque na bolinha para tentar de novo');return}
-  if(!t){vEmpty++;if(vEmpty>=3){vState('','Pausado. Toque na bolinha para continuar');return}return vListen()}
-  vEmpty=0;$('vTx').textContent='Você: '+t;vState('think','Giulia está pensando…');
+function vCap(o){const c=$('vCap');let h='';if(o.you)h+=`<div class="you">Você: ${esc(o.you)}</div>`;if(o.it)h+=`<div class="it serif">${esc(o.it)}</div>`;if(o.it&&o.pt&&vTrOn)h+=`<div class="pt">${esc(o.pt)}</div>`;if(o.fix)h+=`<div class="fixv">Correção: ${esc(o.fix)}</div>`;c.innerHTML=h}
+const lvl=v=>$('orb').style.setProperty('--lv',v.toFixed(2));
+async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.pt,fix:j.correcao});
+ await say(j.it);if(VM&&vTalking&&j.correcao){await say(j.correcao,false,'pt-BR')}vTalking=false}
+function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
+ vState('listen','Ouvindo… pode falar');
+ hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,onBusy:()=>vState('think','Entendendo…')},async r=>{if(!VM)return;lvl(0);const t=r.error?'':r.text;
+  if(r.error){vState('idle','Não consegui entender. Toque na bola para tentar de novo');return}
+  if(!t){vEmpty++;if(vEmpty>=3){vState('idle','Pausado. Toque na bola para continuar');return}return vListen()}
+  vEmpty=0;vCap({you:t});vState('think','Giulia está pensando…');
   const j=await turn(t,true);if(!VM)return;
-  if(j){vState('talk','Giulia está falando…');$('vTx').textContent=j.it;await say(j.it);
-   if(j.correcao&&VM){$('vTx').textContent='Correção: '+j.correcao;await say(j.correcao,false,'pt-BR')}}
+  if(j)await vSpeak(j,t);
   vListen()})}
-function vStop(){VM=false;try{speechSynthesis.cancel()}catch(e){}if(recActive)recActive.stop();$('vPanel').classList.add('hide');$('vStart').classList.remove('hide')}
+function vStop(){VM=false;vTalking=false;stopVoice();if(recActive)recActive.stop();$('vPanel').classList.add('hide');document.body.style.overflow=''}
 $('vStart').onclick=async()=>{if(!window.MediaRecorder){toast('Este navegador não grava áudio. Atualize o navegador.');return}
- audioCtx();VM=true;vEmpty=0;$('vStart').classList.add('hide');$('vPanel').classList.remove('hide');
- if(!hist.length){$('startC')&&$('startC').remove();vState('think','Giulia está chegando…');const j=await turn(null,true);if(j&&VM){vState('talk','Giulia está falando…');$('vTx').textContent=j.it;await say(j.it)}}
- vListen()};
-$('orb').onclick=()=>{audioCtx();if(VM&&!recActive&&$('orb').className.trim()==='orb'){vEmpty=0;vListen()}};
+ audioCtx();VM=true;vEmpty=0;vMuted=false;$('vMute').classList.remove('muted');$('vScen').textContent=SC[chatScen].n;$('vCap').innerHTML='';
+ $('vPanel').classList.remove('hide');document.body.style.overflow='hidden';
+ if(!micOk){vState('idle','Libere o microfone para conversar');ensureMic(()=>{if(VM)vBegin()});return}
+ vBegin()};
+async function vBegin(){if(!hist.length){$('startC')&&$('startC').remove();vState('think','Giulia está chegando…');const j=await turn(null,true);if(j&&VM)await vSpeak(j)}vListen()}
+$('orb').onclick=()=>{audioCtx();if(!VM)return;
+ if(vTalking){vTalking=false;stopVoice();return}
+ if(recActive){recActive.stop();return}
+ if($('orb').classList.contains('idle')){vEmpty=0;vMuted=false;$('vMute').classList.remove('muted');vListen()}};
+$('vMute').onclick=function(){vMuted=!vMuted;this.classList.toggle('muted',vMuted);if(vMuted){if(recActive)recActive.stop();vState('idle','Microfone pausado')}else{audioCtx();vListen()}};
 $('vStop').onclick=vStop;
-$('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Vou falar em: '+(listen.lang==='pt-BR'?'português':'italiano')};
+$('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Tradução: '+(vTrOn?'ligada':'desligada')};
+$('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Falo em: '+(listen.lang==='pt-BR'?'português':'italiano')};
 $('cMic').onclick=function(){hear(this,{lang:listen.lang==='pt-BR'?'pt':'it',onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Scrivi qui… (escreva aqui)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
 
 touchDay();paintStats();
