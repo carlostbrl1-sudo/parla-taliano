@@ -276,6 +276,10 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 .orb.talk{animation:talk .45s infinite alternate}.orb.talk::before{animation-duration:4s}
 .orb.idle{filter:saturate(.4) brightness(.7)}
 @keyframes talk{to{transform:scale(1.08)}}
+.bars{display:flex;gap:6px;align-items:center;justify-content:center;height:46px}
+.bars i{width:7px;height:8px;border-radius:9px;background:#9fc2ff;transition:height .08s}
+.bars.off i{background:#3b4a5c}
+.lbars{display:inline-flex;gap:3px;align-items:center;height:22px;margin-left:8px;vertical-align:middle}.lbars i{width:4px;height:4px;border-radius:4px;background:var(--red);transition:height .08s}
 .vst{font-family:Nunito;font-weight:800;font-size:17px;margin:0;color:#cfe0f1;text-align:center}
 .vcap{min-height:96px;text-align:center;width:100%}
 .vcap .it{color:#fff;font-size:24px;line-height:1.25;text-wrap:balance}
@@ -294,7 +298,7 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 <div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
 <div class="vpanel hide" id="vPanel" role="dialog" aria-label="Conversa por voz com a Giulia">
 <div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vTr">Tradução: ligada</button></div>
-<div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
+<div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><div class="bars off" id="vBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
 <div class="vbot"><button class="vlang" id="vLang">Falo em: italiano</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
 <div class="msgs" id="msgs"></div>
@@ -585,7 +589,8 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
   let gotB=false,tries=0;
   const setT=(a,b)=>{$('spT').textContent=a;$('spS').textContent=b};
   $('mic').onclick=function(){hear(this,{lang:'it',target:first(p[0]),pt:p[2],pr:p[1],
-   onStart:()=>setT('Ouvindo… fale agora','Quando terminar, é só parar de falar (ou toque de novo).'),
+   onStart:()=>{setT('Ouvindo… fale agora','Quando terminar, é só parar de falar (ou toque de novo).');$('spT').insertAdjacentHTML('beforeend','<span class="lbars" id="lB"><i></i><i></i><i></i><i></i><i></i></span>')},
+   onLevel:v=>drawBars($('lB'),v,22),
    onBusy:()=>setT('A Giulia está conferindo…','Só um segundinho.')},r=>{
    const m=$('spM'),fx=$('spFix');fx.classList.add('hide');
    if(r.error){setT('Não consegui conferir agora',r.error==='rate'?'Muitas tentativas seguidas. Espere um pouco e tente de novo.':'Verifique a internet e toque no microfone de novo.');return}
@@ -670,12 +675,15 @@ let VM=false,vEmpty=0,vMuted=false,vTrOn=true,vTalking=false;
 $('vAv').innerHTML=GIULIA;
 function vState(k,t){$('orb').className='orb '+k;$('vSt').textContent=t}
 function vCap(o){const c=$('vCap');let h='';if(o.you)h+=`<div class="you">Você: ${esc(o.you)}</div>`;if(o.it)h+=`<div class="it serif">${esc(o.it)}</div>`;if(o.it&&o.pt&&vTrOn)h+=`<div class="pt">${esc(o.pt)}</div>`;if(o.fix)h+=`<div class="fixv">Correção: ${esc(o.fix)}</div>`;c.innerHTML=h}
-const lvl=v=>$('orb').style.setProperty('--lv',v.toFixed(2));
+function drawBars(el,v,max){if(!el)return;const bs=el.children,n=bs.length;for(let i=0;i<n;i++){const k=1-Math.abs(i-(n-1)/2)/((n-1)/2+.5);bs[i].style.height=Math.max(4,Math.round(max*v*(.45+.55*k)*(.75+Math.random()*.5)))+'px'}}
+let heardAny=false,quietT=0;
+const lvl=v=>{$('orb').style.setProperty('--lv',v.toFixed(2));drawBars($('vBars'),v,44);if(v>.2&&!heardAny){heardAny=true;clearTimeout(quietT);if(!$('orb').classList.contains('talk'))vState('listen','Estou te ouvindo… pode continuar')}};
 async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.pt,fix:j.correcao});
  await say(j.it);if(VM&&vTalking&&j.correcao){await say(j.correcao,false,'pt-BR')}vTalking=false}
 function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
- vState('listen','Ouvindo… pode falar');
- hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,onBusy:()=>vState('think','Entendendo…')},async r=>{if(!VM)return;lvl(0);const t=r.error?'':r.text;
+ vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
+ quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
+ hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':r.text;
   if(r.error){vState('idle','Não consegui entender. Toque na bola para tentar de novo');return}
   if(!t){vEmpty++;if(vEmpty>=3){vState('idle','Pausado. Toque na bola para continuar');return}return vListen()}
   vEmpty=0;vCap({you:t});vState('think','Giulia está pensando…');
