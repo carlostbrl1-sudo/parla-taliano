@@ -44,6 +44,25 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 @keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
 @keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 .anim>*{animation:up .35s both}.anim>*:nth-child(2){animation-delay:.05s}.anim>*:nth-child(3){animation-delay:.1s}.anim>*:nth-child(4){animation-delay:.15s}.anim>*:nth-child(5){animation-delay:.2s}
+/* botões de áudio claros */
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:99px;font-weight:900;font-size:15.5px;background:var(--sea);color:#fff;box-shadow:0 4px 0 #0e2c4a;transition:transform .08s}
+.abtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0e2c4a}
+.abtn.soft{background:var(--seaS);color:var(--sea);box-shadow:0 4px 0 color-mix(in srgb,var(--sea) 25%,transparent)}
+.abtn svg{width:20px;height:20px;flex:none}
+.abtn.xl{min-height:58px;font-size:17px;padding:0 24px}
+.abtn.playing{background:var(--ok);color:#fff;box-shadow:0 4px 0 #1d6340}
+.abtn.playing .lb::after{content:" (tocando…)"}
+.abtn.hint{animation:hint 1.6s ease-in-out 3}
+@keyframes hint{50%{box-shadow:0 0 0 10px rgba(27,75,122,.18),0 4px 0 #0e2c4a}}
+.arow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.steps3 div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;font-size:12.5px;font-weight:800;color:var(--mute)}
+.steps3 div b{display:block;font-family:Fraunces;font-size:18px;color:var(--sea)}
+.steps3 div.on{border-color:var(--sea);color:var(--sea);background:var(--seaS)}
+.steps3 div.ok{border-color:var(--ok);color:var(--ok);background:var(--okS)}.steps3 div.ok b{color:var(--ok)}
+.micbig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:16px;background:var(--redS);border:2px solid color-mix(in srgb,var(--red) 35%,transparent);border-radius:18px;padding:12px 14px}
+.micbig .ic{width:62px;height:62px;background:var(--red);color:#fff}.micbig .ic svg{width:28px;height:28px}
+.micbig b{display:block;font-size:17px}.micbig small{display:block;color:var(--mute);font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div class="wrap">
@@ -129,7 +148,7 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 
 <div class="stats"><div class="stat"><b id="sDone">0</b><span>lições</span></div><div class="stat"><b id="sWords">0</b><span>frases</span></div><div class="stat"><b id="sChat">0</b><span>mensagens</span></div></div>
 
-<div class="card fdia"><p class="lbl">Frase do dia</p><div class="row"><div style="flex:1"><div class="it" id="dIt"></div><div class="pr" id="dPr"></div><div class="pt" id="dPt"></div></div><button class="ic" id="dSay" aria-label="Ouvir">SPK</button></div></div>
+<div class="card fdia"><p class="lbl">Frase do dia</p><div class="row"><div style="flex:1"><div class="it" id="dIt"></div><div class="pr" id="dPr"></div><div class="pt" id="dPt"></div></div></div><div class="arow"><button class="abtn soft" id="dSay">SPKICON<span class="lb">Ouvir</span></button></div></div>
 </section>
 
 <!-- ================= DESAFIO ================= -->
@@ -484,7 +503,7 @@ function say(t,slow,lang){if(!volTip){volTip=true;try{localStorage.setItem('parl
    .catch(()=>{clearTimeout(to);if(++natFails>=2)natOk=false;deviceSay(t,slow,lang,res)})})}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 
-function modal(title,html,okTxt,onOk,ico,bg,fg){$('mIco').innerHTML=ico||MIC;$('mIco').style.background=bg||'';$('mIco').style.color=fg||'';$('mTitle').textContent=title;$('mBody').innerHTML=html;$('mOk').textContent=okTxt;$('mModal').classList.remove('hide');
+function modal(title,html,okTxt,onOk,ico,bg,fg){$('mNo').textContent='Agora não';$('mIco').innerHTML=ico||MIC;$('mIco').style.background=bg||'';$('mIco').style.color=fg||'';$('mTitle').textContent=title;$('mBody').innerHTML=html;$('mOk').textContent=okTxt;$('mModal').classList.remove('hide');
  $('mOk').onclick=()=>{$('mModal').classList.add('hide');onOk&&onOk()};$('mNo').onclick=()=>$('mModal').classList.add('hide')}
 let rec=null,micOk=false;try{micOk=localStorage.getItem('parla-mic')==='ok'}catch(e){}
 function deniedHelp(retry){const steps=isIOS?'<ol><li>Toque em <span class="fake">aA</span> na barra de endereço do Safari.</li><li>Toque em <b>Configurações do Site</b>.</li><li>Em <b>Microfone</b>, escolha <b>Permitir</b>.</li><li>Volte aqui e toque em <b>Tentar de novo</b>.</li></ol>'
@@ -563,7 +582,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)s
 const all=U.flatMap(u=>u.f);
 const dIdx=(()=>{const d=new Date();return (d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length})();
 $('dIt').textContent=all[dIdx][0];$('dPr').textContent='[ '+all[dIdx][1]+' ]';$('dPt').textContent=all[dIdx][2];
-$('dSay').onclick=()=>say(all[dIdx][0]);
+$('dSay').innerHTML=$('dSay').innerHTML.replace('SPKICON',SPK);$('dSay').onclick=function(){playBtn(this,say(all[dIdx][0]))};
 $('goNext').onclick=()=>{const nx=U.findIndex((u,i)=>!S.done[i]);if(nx<0)show('units');else startLesson(nx)};
 $('goVoice').onclick=()=>{show('chat');setTimeout(()=>$('vStart').click(),50)};
 $('goCh').onclick=()=>show('challenge');
@@ -594,15 +613,19 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
   chProg('a',{u:L.u,stars});
   setFoot('',null,L.u<U.length-1?'Próxima lição':'Ver lições');return}
  const p=st.p;
- if(st.k==='learn'){S.seen=Math.min(100,S.seen+1);save();
-  g.innerHTML=`<p class="lbl">Frase nova · ${st.n+1} de 10</p><div class="big"><div class="row" style="align-items:flex-start"><div style="flex:1"><div class="it">${esc(p[0])}</div><div class="pr">[ ${esc(p[1])} ]</div><div class="pt" style="font-size:19px;margin-top:6px">${esc(p[2])}</div></div><div style="display:grid;gap:8px"><button class="ic" id="sA" aria-label="Ouvir">${SPK}</button><button class="ic" id="sS" aria-label="Ouvir devagar">${SLOW}</button></div></div>${p[3]?`<div class="tip"><b>Dica:</b> ${esc(p[3])}</div>`:''}
-  <div class="speak"><button class="ic" id="mic" aria-label="Repetir em voz alta" style="background:var(--red);color:#fff">${MIC}</button><div style="flex:1"><b id="spT">Agora repita em voz alta</b><small id="spS">Toque no microfone e fale a frase.</small><div class="meter hide" id="spM"><i></i></div></div></div>
+ if(st.k==='learn'){S.seenK=S.seenK||{};if(!S.seenK[L.u+'-'+st.n]){S.seenK[L.u+'-'+st.n]=1;S.seen=Math.min(100,Object.keys(S.seenK).length)}save();
+  g.innerHTML=`<p class="lbl">Frase nova · ${st.n+1} de 10</p>
+  <div class="steps3"><div class="on" id="st1"><b>1</b>Ouça</div><div id="st2"><b>2</b>Fale</div><div id="st3"><b>3</b>Avance</div></div>
+  <div class="big"><div class="it">${esc(p[0])}</div><div class="pr">Pronúncia: [ ${esc(p[1])} ]</div><div class="pt" style="font-size:19px;margin-top:6px">${esc(p[2])}</div>
+  <div class="arow"><button class="abtn xl hint" id="sA">${SPK}<span class="lb">Ouvir a frase</span></button><button class="abtn soft" id="sS">${SLOW}<span class="lb">Devagar</span></button></div>
+  ${p[3]?`<div class="tip"><b>Dica:</b> ${esc(p[3])}</div>`:''}
+  <button class="micbig" id="micB"><span class="ic" id="mic" aria-hidden="true">${MIC}</span><span style="flex:1"><b id="spT">Toque aqui e fale a frase</b><small id="spS">Fale em voz alta. Quando terminar, é só parar de falar.</small><span class="meter hide" id="spM" style="display:block"><i></i></span></span></button>
   <div class="fix hide" id="spFix" style="margin-top:10px"></div><button class="ask hide" id="skipB" style="color:var(--mute)">Pular esta frase (sem pontos)</button>
   <button class="ask" id="why">Por que se diz assim? Pergunte à Giulia</button><div class="explain" id="exp"></div></div>`;
-  $('sA').onclick=()=>say(first(p[0]));$('sS').onclick=()=>say(first(p[0]),true);
+  $('sA').onclick=function(){playBtn(this,say(first(p[0])));$('st1').className='ok';$('st2').className='on'};$('sS').onclick=function(){playBtn(this,say(first(p[0]),true));$('st1').className='ok';$('st2').className='on'};
   let gotB=false,tries=0;
   const setT=(a,b)=>{$('spT').textContent=a;$('spS').textContent=b};
-  $('mic').onclick=function(){hear(this,{lang:'it',target:first(p[0]),pt:p[2],pr:p[1],silence:1500,
+  $('micB').onclick=function(){hear($('mic'),{lang:'it',target:first(p[0]),pt:p[2],pr:p[1],silence:1500,
    onStart:()=>{setT('Ouvindo… fale agora','Quando terminar, é só parar de falar (ou toque de novo).');$('spT').insertAdjacentHTML('beforeend','<span class="lbars" id="lB"><i></i><i></i><i></i><i></i><i></i></span>')},
    onLevel:v=>drawBars($('lB'),v,22),
    onBusy:()=>setT('A Giulia está conferindo…','Só um segundinho.')},r=>{
@@ -610,7 +633,7 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
    if(r.error){setT('Não consegui conferir agora',r.error==='rate'?'Muitas tentativas seguidas. Espere um pouco e tente de novo.':'Verifique a internet e toque no microfone de novo.');return}
    if(!r.text){setT('Não ouvi nada','Fale mais perto do celular e um pouco mais alto. Toque no microfone de novo.');return}
    m.classList.remove('hide');m.firstChild.style.width=(r.score||0)+'%';m.firstChild.style.background=r.ok?'var(--ok)':'var(--red)';
-   if(r.ok){const w=shuf(['Perfetto!','Bravissima!','Ottimo!'])[0];setT(w+' Parabéns!','Você disse: “'+r.text+'”');
+   if(r.ok){$('st1').className='ok';$('st2').className='ok';$('st3').className='on';const w=shuf(['Perfetto!','Bravissima!','Ottimo!'])[0];setT(w+' Parabéns!','Você disse: “'+r.text+'”');
     cheer();if(!gotB){gotB=true;L.xp+=3;chProg('b')}
     say(w,false,'it-IT').then(()=>say('Parabéns, falou certinho!',false,'pt-BR'));
     setFoot('good','Muito bem!<small>Pode seguir para a próxima frase.</small>','Continuar');return}
@@ -628,13 +651,13 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
  if(!st.retry)L.tot++;const others=shuf(st.grp.filter(x=>x!==p));
  if(st.k==='tr'||st.k==='ouve'||st.k==='diz'){
   const opts=shuf([p,...others.slice(0,3)]);
-  const head=st.k==='tr'?`<p class="q">O que significa?</p><div class="big row" style="margin-bottom:14px"><div style="flex:1" class="it">${esc(p[0])}</div><button class="ic" id="qA">${SPK}</button></div>`
-   :st.k==='ouve'?`<p class="q">Ouça e escolha a frase certa</p><div class="row" style="margin-bottom:16px;justify-content:center;gap:16px"><button class="ic" id="qA" style="width:92px;height:92px;background:var(--sea);color:#fff">${SPK}</button><button class="ic" id="qS">${SLOW}</button></div>`
+  const head=st.k==='tr'?`<p class="q">O que significa?</p><div class="big" style="margin-bottom:14px"><div class="it">${esc(p[0])}</div><div class="arow" style="margin-top:10px"><button class="abtn soft" id="qA">${SPK}<span class="lb">Ouvir</span></button></div></div>`
+   :st.k==='ouve'?`<p class="q">Ouça e escolha a frase certa</p><div class="arow" style="margin:0 0 16px;justify-content:center"><button class="abtn xl" id="qA">${SPK}<span class="lb">Ouvir de novo</span></button><button class="abtn soft" id="qS">${SLOW}<span class="lb">Devagar</span></button></div>`
    :`<p class="q">Como se diz em italiano?</p><div class="big" style="margin-bottom:14px"><div class="pt" style="font-size:22px">${esc(p[2])}</div></div>`;
   const label=o=>st.k==='tr'?o[2]:o[0];
   g.innerHTML=head+`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(label(o))}</button>`).join('')}</div>`;
-  if($('qA'))$('qA').onclick=()=>say(first(p[0]));if($('qS'))$('qS').onclick=()=>say(first(p[0]),true);
-  if(st.k==='ouve')setTimeout(()=>say(first(p[0])),300);
+  if($('qA'))$('qA').onclick=function(){playBtn(this,say(first(p[0])))};if($('qS'))$('qS').onclick=function(){playBtn(this,say(first(p[0]),true))};
+  if(st.k==='ouve')setTimeout(()=>playBtn($('qA'),say(first(p[0]))),300);
   g.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||L.checked)return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.answer={pick:opts[+b.dataset.i],btn:b,opts};setFoot('',null,'Verificar')};
   setFoot('',null,'Verificar');$('lNext').disabled=true;return}
  if(st.k==='monte'){const words=first(p[0]).split(' ');const extra=shuf(others.flatMap(o=>first(o[0]).split(' '))).filter(w=>!words.includes(w)).slice(0,Math.max(2,5-words.length));
@@ -664,8 +687,8 @@ $('scen').innerHTML=SC.map((s,i)=>`<button class="chip" data-s="${i}">${esc(s.n)
 $('scen').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;chatScen=+b.dataset.s;chatFresh=true;openChat(true)};
 function openChat(force){document.querySelectorAll('#scen .chip').forEach((c,i)=>c.classList.toggle('on',i===chatScen));
  if(!chatFresh&&!force)return;chatFresh=false;hist=[];
- $('msgs').innerHTML=`<div class="m g"><div class="who">${AVS}Giulia</div><div>Oi! Eu sou a Giulia, sua professora de italiano. Vou falar com você em português e te ensinar as frases em italiano.</div><button class="mini" id="startC">${SPK} Toque para começar: ${esc(SC[chatScen].n)}</button></div>`;
- $('startC').onclick=function(){this.remove();turn(null)};paintTr()}
+ $('msgs').innerHTML=`<div class="m g"><div class="who">${AVS}Giulia</div><div>Oi! Eu sou a Giulia, sua professora de italiano. Vou falar com você em português e te ensinar as frases em italiano.</div><div class="arow"><button class="abtn" id="startC">${SPK}<span class="lb">Começar a aula: ${esc(SC[chatScen].n)}</span></button></div></div>`;
+ $('startC').onclick=function(){audioCtx();this.parentNode.remove();turn(null)};paintTr()}
 function paintTr(){document.querySelectorAll('.trn').forEach(e=>e.classList.toggle('hide',!$('oTr').checked))}
 $('oTr').onchange=paintTr;
 function addMsg(html,cls){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;$('msgs').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
@@ -675,8 +698,8 @@ async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;d
  try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(j&&Array.isArray(j.fala)){j.seg=j.fala.filter(x=>x&&x.t).map(x=>({l:x.l==='it'?'it':'pt',t:noEmoji(x.t)})).filter(x=>x.t);j.it=j.seg.map(x=>x.t).join(' ');j.pt=j.frase&&j.frase.it?j.frase.it+' = '+(j.frase.pt||''):''}
   if(!j||!j.it)throw{code:'parse'};if(!j.seg)j.seg=[{l:'it',t:j.it}].concat(j.explica||j.pt?[{l:'pt',t:j.explica||j.pt}]:[]);['it','pt','explica','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
   hist.push({r:'Giulia',t:j.seg.map(x=>(x.l==='it'?'[IT] ':'')+x.t).join(' ')});if(userText){S.chats++;touchDay();addPts(3);chProg('c')}
-  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="segs">${j.seg.map(x=>x.l==='it'?`<span class="it" style="font-size:19px">${esc(x.t)}</span>`:`<span>${esc(x.t)}</span>`).join(' ')}</div>${j.frase&&j.frase.it?`<div class="tip trn" style="background:var(--seaS)"><b style="color:var(--sea)">${esc(j.frase.it)}</b> = ${esc(j.frase.pt||'')}</div>`:''}${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
-  wait.querySelector('[data-say]').onclick=()=>saySeg(j.seg);wait.querySelector('[data-slow]').onclick=()=>{const f=j.frase&&j.frase.it||j.seg.filter(x=>x.l==='it').map(x=>x.t).join(' ');if(f)say(f,true,'it-IT')};
+  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="segs">${j.seg.map(x=>x.l==='it'?`<span class="it" style="font-size:19px">${esc(x.t)}</span>`:`<span>${esc(x.t)}</span>`).join(' ')}</div>${j.frase&&j.frase.it?`<div class="tip trn" style="background:var(--seaS)"><b style="color:var(--sea)">${esc(j.frase.it)}</b> = ${esc(j.frase.pt||'')}</div>`:''}${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<div class="arow" style="margin-top:8px"><button class="abtn soft" data-say>${SPK}<span class="lb">Ouvir</span></button><button class="abtn soft" data-slow>${SLOW}<span class="lb">Frase devagar</span></button></div>`;
+  wait.querySelector('[data-say]').onclick=function(){playBtn(this,saySeg(j.seg))};wait.querySelector('[data-slow]').onclick=()=>{const f=j.frase&&j.frase.it||j.seg.filter(x=>x.l==='it').map(x=>x.t).join(' ');if(f)say(f,true,'it-IT')};
   if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
    s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
   paintTr();out=j;if(!quiet&&$('oVoice').checked)saySeg(j.seg)}
@@ -685,6 +708,7 @@ async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;d
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
 $('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
 
+function playBtn(b,pr){if(!b)return pr;b.classList.remove('hint');b.classList.add('playing');Promise.resolve(pr).finally(()=>b.classList.remove('playing'));return pr}
 async function saySeg(seg,stop){for(const x of seg){if(stop&&stop())return;await say(x.t,false,x.l==='it'?'it-IT':'pt-BR')}}
 
 /* ---------- escolher a voz ---------- */
@@ -729,7 +753,7 @@ $('vStart').onclick=async()=>{if(!window.MediaRecorder){toast('Este navegador n�
  $('vPanel').classList.remove('hide');document.body.style.overflow='hidden';
  if(!micOk){vState('idle','Libere o microfone para conversar');ensureMic(()=>{if(VM)vBegin()});return}
  vBegin()};
-async function vBegin(){if(!hist.length){$('startC')&&$('startC').remove();vState('think','Giulia está chegando…');const j=await turn(null,true);if(j&&VM)await vSpeak(j)}vListen()}
+async function vBegin(){if(!hist.length){$('startC')&&$('startC').parentNode.remove();vState('think','Giulia está chegando…');const j=await turn(null,true);if(j&&VM)await vSpeak(j)}vListen()}
 $('orb').onclick=()=>{audioCtx();if(!VM)return;
  if(vTalking){vTalking=false;stopVoice();return}
  if(recActive){recActive.stop();return}
@@ -741,6 +765,17 @@ $('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Tradução: '+(vTrOn?
 let mLang='auto';function micLang(){return mLang}
 $('vLang').onclick=function(){mLang=mLang==='auto'?'it':mLang==='it'?'pt':'auto';this.textContent='Falo em: '+({auto:'automático',it:'italiano',pt:'português'})[mLang]};
 $('cMic').onclick=function(){hear(this,{lang:micLang(),onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Escreva aqui (português ou italiano)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
+
+function onboarding(){let k=0;const steps=[
+ ['Benvenuta! Bem-vinda ao Parla!','<p>Você vai aprender italiano falando, com a professora Giulia. São 3 passos simples:</p>',BOOK],
+ ['1. Toque em “Ouvir”','<p>Em cada frase tem o botão azul <b>Ouvir a frase</b>. O som <b>só sai quando você toca</b> nele. Use <b>Devagar</b> para ouvir com calma.</p>',SPK],
+ ['2. Toque e fale','<p>Depois toque na faixa vermelha <b>Toque aqui e fale a frase</b> e repita em voz alta. A Giulia confere e corrige.</p>',MIC],
+ ['3. Acertou, avança','<p>Quando você acerta, ganha pontos e libera a próxima frase. Faça o <b>Desafio de 30 dias</b>: um pouquinho por dia.</p>',TROPHY],
+ ['Vamos testar o som?','<p>Aumente o volume e toque no botão abaixo. Se não ouvir nada, tire o celular do modo silencioso.</p>',SPK]];
+ const go=()=>{const st=steps[k];modal(st[0],st[1],k<steps.length-1?'Próximo':'Ouvir teste de som',()=>{if(k<steps.length-1){k++;setTimeout(go,60)}else{audioCtx();say('Ciao! Benvenuta!',false,'it-IT').then(()=>say('Se você me ouviu, está tudo certo. Boa aula!',false,'pt-BR'));try{localStorage.setItem('parla-onb','1')}catch(e){}}},st[2],'var(--seaS)','var(--sea)');$('mNo').textContent=k<steps.length-1?'Pular':'Agora não';$('mNo').onclick=()=>{$('mModal').classList.add('hide');try{localStorage.setItem('parla-onb','1')}catch(e){}}};
+ go()}
+let onb=false;try{onb=localStorage.getItem('parla-onb')==='1'}catch(e){}
+if(!onb)setTimeout(onboarding,500);
 
 touchDay();paintStats();
 const h0=location.hash.slice(1);if(['challenge','units','chat'].includes(h0))show(h0);
