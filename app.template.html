@@ -264,7 +264,7 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 .vpanel{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 80% at 50% 45%,#0f2a47 0%,#07111d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));animation:up .25s}
 .vtop{width:100%;max-width:560px;display:flex;align-items:center;gap:10px}
 .vtop .av{width:40px;height:40px}.vtop b{font-family:Fraunces;font-size:19px}.vtop small{display:block;color:#9fb6cc;font-size:13px}
-.vtop .tr{margin-left:auto;border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:800;color:#dce8f4}
+.vtop .tr{border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:800;color:#dce8f4}
 .vmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;width:100%;max-width:560px}
 .orb{--lv:0;position:relative;width:min(62vw,270px);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:scale(calc(1 + var(--lv)*.22));transition:transform .08s linear;
  background:radial-gradient(circle at 30% 25%,#8fb8ff 0%,#4f7be0 35%,#2a56c8 60%,#1b3f99 100%);box-shadow:0 0 60px rgba(79,123,224,.45),0 0 140px rgba(79,123,224,.2);cursor:pointer}
@@ -295,9 +295,9 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 <div class="gHead"><div class="gAv" id="gAvBig"></div><div><h2>Giulia</h2><p>Professora de italiano · online</p></div></div>
 <div class="scen" id="scen"></div>
 <button class="btn" id="vStart" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Conversar por voz, sem as mãos</button>
-<div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
+<div class="opts2"><button class="chip" id="oVoz" style="min-height:36px;padding:6px 12px">Trocar voz da Giulia</button><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
 <div class="vpanel hide" id="vPanel" role="dialog" aria-label="Conversa por voz com a Giulia">
-<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vTr">Explicar em português: sim</button></div>
+<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vVoz" style="margin-left:auto">Voz</button><button class="tr" id="vTr" style="margin-left:8px">Explicar em português: sim</button></div>
 <div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><div class="bars off" id="vBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
 <div class="vbot"><button class="vlang" id="vLang">Falo em: italiano</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
@@ -352,6 +352,15 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 </style>
 <div class="cele hide" id="cele" aria-live="polite"></div>
 <canvas id="confetti" class="hide"></canvas>
+<style>
+.vozs{position:fixed;inset:0;z-index:60;background:rgba(10,6,4,.55);display:grid;place-items:end center;padding:12px}
+.vozs .box{width:100%;max-width:480px;max-height:85vh;overflow:auto;background:var(--paper);border-radius:24px;padding:18px}
+.vozs h3{margin:0 0 4px;font-size:22px}.vozs h4{margin:14px 0 6px;font-size:15px;color:var(--mute)}
+.vrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;width:100%;text-align:left;background:var(--paper)}
+.vrow.on{border-color:var(--red);background:var(--redS)}
+.vrow b{flex:1;font-size:15px}.vrow small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+</style>
+<div class="vozs hide" id="vozs"><div class="box"><h3 class="serif">Voz da Giulia</h3><p class="sub" style="margin:0">Toque numa voz para ouvir e escolher. As marcadas como Aprimorada/Premium soam mais naturais.</p><div id="vozList"></div><div style="height:10px"></div><button class="btn" id="vozOk">Pronto</button></div></div>
 <div class="toast hide" id="toast"></div>
 
 <!--DATA-->
@@ -455,7 +464,8 @@ let curSrc=null,natOk=true,natFails=0;
 function stopVoice(){try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}
 const isTalking=()=>!!curSrc||(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
 function waitQuiet(max){return new Promise(res=>{const t0=Date.now();const tick=()=>{if(!isTalking()||Date.now()-t0>(max||25000))setTimeout(res,400);else setTimeout(tick,150)};tick()})}
-function pickVoice(L2){const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));
+function pickVoice(L2){let want='';try{want=localStorage.getItem('parla-voz-'+L2.slice(0,2))||''}catch(e){}const all0=speechSynthesis.getVoices();if(want){const w=all0.find(x=>x.voiceURI===want||x.name===want);if(w)return w}
+ const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));
  const rank=x=>(/premium|aprimorad|enhanced|natural|neural|online|siri/i.test(x.name)?6:0)+(/google/i.test(x.name)?4:0)+(/federica|alice|elsa|isabella|paola|emma|luciana|francisca|fernanda|vitória|vitoria/i.test(x.name)?3:0)+(/female|feminina|donna/i.test(x.name)?1:0)+(x.localService?0:1);
  return v.sort((a,b)=>rank(b)-rank(a))[0]}
 function deviceSay(t,slow,lang,res){try{const L2=lang||'it-IT';const voice=pickVoice(L2);
@@ -674,6 +684,20 @@ async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;d
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
 $('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
 
+/* ---------- escolher a voz ---------- */
+function openVozes(){const all=speechSynthesis.getVoices();const grp=[['it','Italiano','Ciao! Sono Giulia, la tua insegnante di italiano.'],['pt','Português','Oi! Eu sou a Giulia, sua professora de italiano.']];
+ const cur=l=>{const v=pickVoice(l==='it'?'it-IT':'pt-BR');return v?v.voiceURI:''};
+ $('vozList').innerHTML=grp.map(([l,n])=>{const vs=all.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l));
+  if(!vs.length)return `<h4>${n}</h4><p class="sub">Nenhuma voz em ${n.toLowerCase()} neste aparelho.</p>`;
+  return `<h4>${n}</h4>`+vs.map(v=>`<button class="vrow${v.voiceURI===cur(l)?' on':''}" data-l="${l}" data-u="${esc(v.voiceURI)}"><b>${esc(v.name)}<small>${esc(v.lang)}${/premium|enhanced|aprimorad|natural|neural|google/i.test(v.name)?' · mais natural':''}</small></b>${SPK}</button>`).join('')}).join('')
+  +(isIOS?'<p class="sub" style="font-size:13px;margin-top:10px">Para vozes mais naturais no iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → baixe as versões Aprimoradas.</p>':'');
+ $('vozs').classList.remove('hide');
+ $('vozList').onclick=e=>{const b=e.target.closest('.vrow');if(!b)return;const l=b.dataset.l;try{localStorage.setItem('parla-voz-'+l,b.dataset.u)}catch(x){}
+  $('vozList').querySelectorAll(`.vrow[data-l="${l}"]`).forEach(x=>x.classList.toggle('on',x===b));
+  const g=grp.find(x=>x[0]===l);stopVoice();deviceSay(g[2],false,l==='it'?'it-IT':'pt-BR',()=>{})}}
+$('vozOk').onclick=()=>$('vozs').classList.add('hide');
+$('oVoz').onclick=openVozes;
+
 /* ---------- modo voz em tela cheia (estilo ChatGPT) ---------- */
 let VM=false,vEmpty=0,vMuted=false,vTrOn=true,vTalking=false;
 $('vAv').innerHTML=GIULIA;
@@ -712,6 +736,7 @@ $('orb').onclick=()=>{audioCtx();if(!VM)return;
  if($('orb').classList.contains('idle')){vEmpty=0;vMuted=false;$('vMute').classList.remove('muted');vListen()}};
 $('vMute').onclick=function(){vMuted=!vMuted;this.classList.toggle('muted',vMuted);if(vMuted){if(recActive)recActive.stop();vState('idle','Microfone pausado')}else{audioCtx();vListen()}};
 $('vStop').onclick=vStop;
+$('vVoz').onclick=openVozes;
 $('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Explicar em português: '+(vTrOn?'sim':'não')};
 $('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Falo em: '+(listen.lang==='pt-BR'?'português':'italiano')};
 $('cMic').onclick=function(){hear(this,{lang:listen.lang==='pt-BR'?'pt':'it',onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Scrivi qui… (escreva aqui)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
