@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parla! Italiano com a Giulia</title>
+<meta name="description" content="Aprenda italiano conversando com a Giulia: lições com voz, exercícios e conversa por voz para viajar à Itália.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso, encorajador, como uma professora italiana paciente
+   IDEA: um caderninho de viagem num café de praça em Roma
+   PICTURE: telhados de Roma com cúpula, sol-limão e o balão "Ciao!" da Giulia
+   COLOUR+TYPE: vermelho-tomate dominante, azul-Mediterrâneo de apoio, limão de acento; Fraunces + Nunito
+   LAYOUT: coluna de app de 560px, barra de abas embaixo, cartões grandes de toque */
+:root{color-scheme:light dark;--bg:light-dark(#fff7ec,#17130f);--card:light-dark(#ffffff,#241d17);--ink:light-dark(#2a1f18,#f7ede1);--mute:light-dark(#7b685a,#b8a797);--line:light-dark(#f0e0cb,#3a2f26);--red:light-dark(#cf432c,#ef6a52);--redS:light-dark(#fde3dc,#47231b);--sea:light-dark(#163d63,#8cc2ee);--seaS:light-dark(#e2edf7,#1d2d3d);--lemon:#f2c14e;--lemS:light-dark(#fff3cf,#3b3118);--ok:light-dark(#27824f,#5fd193);--okS:light-dark(#dcf3e5,#173426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.it{font-family:Fraunces,Georgia,serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 110px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{font-family:Fraunces;font-weight:800;font-size:24px;color:var(--red)}
+.brand i{color:var(--sea);font-style:italic}
+.pills{display:flex;gap:8px}
+.pill{display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-weight:800;font-size:14px}
+.pill svg{width:16px;height:16px}
+.hero{position:relative;border-radius:22px;overflow:hidden;background:var(--sea);aspect-ratio:16/10;margin-bottom:16px}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:absolute;left:18px;bottom:16px;right:18px;color:#fff}
+.hero h1{margin:0;font-size:clamp(26px,7vw,36px);line-height:1.05;text-wrap:balance}
+.hero p{margin:4px 0 0;opacity:.92;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:14px;font-weight:800;font-size:17px;background:var(--red);color:#fff;box-shadow:0 4px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--red) 60%,#000)}
+.btn.sea{background:var(--sea);color:light-dark(#fff,#0f1c28);box-shadow:0 4px 0 color-mix(in srgb,var(--sea) 60%,#000)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:disabled{opacity:.45;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center}
+.lbl{font-size:13px;font-weight:800;color:var(--mute);margin:0 0 6px}
+.it{font-weight:700;font-size:22px;line-height:1.2;color:var(--sea)}
+.pr{color:var(--mute);font-size:14px}
+.pt{color:var(--red);font-weight:700}
+.ic{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--seaS);color:var(--sea)}
+.ic svg{width:22px;height:22px}
+.ic.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-family:Fraunces;font-size:24px;color:var(--red)}
+.stat span{font-size:12px;color:var(--mute);font-weight:700}
+</style>
+<div class="wrap">
+<header class="top"><div class="brand">Parla<i>!</i></div>
+<div class="pills"><span class="pill" title="Dias seguidos"><svg viewBox="0 0 24 24" fill="#f08a24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><span id="pStreak">0</span></span><span class="pill" title="Pontos de experiência"><svg viewBox="0 0 24 24" fill="#f2c14e"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><span id="pXp">0</span> XP</span></div></header>
+
+<!-- INÍCIO -->
+<section id="v-home">
+<div class="hero"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4f80"/><stop offset="1" stop-color="#f4a261"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a120c" stop-opacity="0"/><stop offset="1" stop-color="#2a120c" stop-opacity=".85"/></linearGradient></defs>
+<rect width="400" height="250" fill="url(#sky)"/><circle cx="318" cy="62" r="34" fill="#f2c14e"/><circle cx="318" cy="62" r="46" fill="#f2c14e" opacity=".18"/>
+<path d="M150 150a50 50 0 0 1 100 0z" fill="#e9c9a0"/><rect x="194" y="86" width="12" height="18" fill="#e9c9a0"/><circle cx="200" cy="84" r="5" fill="#e9c9a0"/><rect x="148" y="148" width="104" height="14" fill="#d8b183"/>
+<path d="M0 170h60v-30l20-14 20 14v30h40v-22h50v22h50v-36l25-18 25 18v36h40v-26h70V250H0z" fill="#c8553d"/>
+<path d="M0 200h400v50H0z" fill="#9e3b2b"/>
+<g fill="#ffe1b3" opacity=".9"><rect x="18" y="182" width="10" height="14" rx="5"/><rect x="40" y="182" width="10" height="14" rx="5"/><rect x="92" y="160" width="10" height="14" rx="5"/><rect x="160" y="178" width="10" height="14" rx="5"/><rect x="250" y="158" width="10" height="14" rx="5"/><rect x="272" y="158" width="10" height="14" rx="5"/><rect x="350" y="176" width="10" height="14" rx="5"/></g>
+<rect y="120" width="400" height="130" fill="url(#sh)"/><g transform="translate(36 34)"><path d="M0 14a14 14 0 0 1 14-14h92a14 14 0 0 1 14 14v26a14 14 0 0 1-14 14H40l-16 14 3-14H14A14 14 0 0 1 0 40z" fill="#fff"/><text x="60" y="35" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="800" font-style="italic" font-size="22" fill="#cf432c">Ciao!</text></g>
+</svg><div class="txt"><h1 id="hello">Vamos aprender italiano?</h1><p>Lições curtas, com voz, e uma professora para conversar.</p></div></div>
+<div class="stats"><div class="stat"><b id="sDone">0</b><span>lições feitas</span></div><div class="stat"><b id="sWords">0</b><span>frases vistas</span></div><div class="stat"><b id="sChat">0</b><span>conversas</span></div></div>
+<button class="btn" id="goNext">Começar a lição 1</button>
+<div style="height:10px"></div>
+<button class="btn sea" id="goChat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>Conversar com a Giulia</button>
+<div style="height:16px"></div>
+<div class="card"><p class="lbl">Frase do dia</p><div class="row"><div style="flex:1"><div class="it" id="dIt"></div><div class="pr" id="dPr"></div><div class="pt" id="dPt"></div></div><button class="ic" id="dSay" aria-label="Ouvir">SPK</button></div></div>
+</section>
+
+<style>
+.unit{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.unit .n{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-family:Fraunces;font-weight:800;font-size:22px;background:var(--redS);color:var(--red)}
+.unit.done .n{background:var(--okS);color:var(--ok)}
+.unit h3{margin:0;font-size:18px}.unit p{margin:0;color:var(--mute);font-size:14px}
+.stars{color:var(--lemon);font-size:15px;letter-spacing:1px;white-space:nowrap}
+h2.ttl{font-size:28px;margin:6px 0 4px}.sub{color:var(--mute);margin:0 0 14px}
+</style>
+<section id="v-units" class="hide"><h2 class="ttl">Lições</h2><p class="sub">10 lições, 100 frases para se virar na Itália. Faça na ordem ou escolha a que precisar.</p><div id="unitList"></div></section>
+
+<style>
+.lhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.bar{flex:1;height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .35s}
+.stage{min-height:52vh}
+.q{font-size:21px;font-weight:800;margin:4px 0 14px;text-wrap:balance}
+.big{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.big .it{font-size:30px}
+.tip{background:var(--lemS);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-top:12px}
+.tip b{color:light-dark(#8a6512,#f2c14e)}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:left;min-height:56px;padding:12px 16px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.opt.sel{border-color:var(--sea);background:var(--seaS)}
+.opt.good{border-color:var(--ok);background:var(--okS)}
+.opt.bad{border-color:var(--red);background:var(--redS)}
+.ans{min-height:64px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;padding:8px 0;margin-bottom:16px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tok{padding:10px 14px;min-height:46px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.tok.used{visibility:hidden}
+.speak{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--seaS);border-radius:14px;padding:10px 12px}
+.speak small{display:block;color:var(--mute)}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.foot .in{max-width:528px;margin:0 auto}
+.foot.good{background:var(--okS)}.foot.bad{background:var(--redS)}
+.fb{font-weight:800;margin:0 0 8px}.fb small{display:block;font-weight:600}
+.foot.good .fb{color:var(--ok)}.foot.bad .fb{color:var(--red)}
+.ask{margin-top:10px;font-weight:800;color:var(--sea);min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.explain{font-size:15px;margin-top:6px;white-space:pre-wrap}
+.done-pic{text-align:center;padding:20px 0}.done-pic b{font-family:Fraunces;font-size:44px;color:var(--red);display:block}
+</style>
+<section id="v-lesson" class="hide">
+<div class="lhead"><button class="x" id="lQuit" aria-label="Sair da lição"><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div class="bar"><i id="lBar"></i></div></div>
+<div class="stage" id="stage"></div>
+<div class="foot" id="lFoot"><div class="in"><p class="fb hide" id="fb"></p><button class="btn" id="lNext">Continuar</button></div></div>
+</section>
+
+<style>
+.scen{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.chip{flex:none;padding:9px 14px;min-height:42px;border-radius:99px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15px}
+.chip.on{border-color:var(--sea);background:var(--seaS);color:var(--sea)}
+.msgs{display:flex;flex-direction:column;gap:12px;padding-bottom:150px}
+.m{max-width:88%;padding:12px 14px;border-radius:18px}
+.m.g{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.m.u{align-self:flex-end;background:var(--sea);color:light-dark(#fff,#0f1c28);border-bottom-right-radius:6px;font-weight:600}
+.m.g .it{font-size:19px}
+.m .pt{font-size:14.5px;margin-top:4px}
+.fix{background:var(--redS);border-radius:10px;padding:8px 10px;font-size:14px;margin-top:8px}
+.m .tip{margin-top:8px}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute);margin-bottom:4px}
+.av{width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-family:Fraunces;font-size:14px}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:var(--sea);min-height:36px;margin-top:4px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sg{text-align:left;padding:8px 12px;border-radius:12px;border:2px dashed var(--line);background:var(--card);font-size:14.5px}
+.sg b{color:var(--sea)}.sg span{display:block;color:var(--mute);font-size:12.5px}
+.dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mute);margin:0 2px;animation:bl 1s infinite}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.2}}
+.inbar{position:fixed;left:0;right:0;bottom:64px;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px}
+.inbar .in{max-width:528px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.inbar input{flex:1;min-height:48px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font:inherit;font-size:16px}
+.send{width:48px;height:48px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.opts2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
+.opts2 label{display:flex;gap:6px;align-items:center;min-height:36px}
+.note{background:var(--lemS);border-radius:12px;padding:10px 12px;font-size:14.5px}
+</style>
+<section id="v-chat" class="hide">
+<h2 class="ttl">Conversa com a Giulia</h2><p class="sub">Escreva ou fale em italiano (ou em português, se travar). Ela responde, corrige e sugere o que dizer.</p>
+<div class="scen" id="scen"></div>
+<div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
+<div class="note hide" id="noAi">A conversa com a Giulia funciona quando o app é aberto pelo Claude, com a conta conectada. As lições funcionam normalmente.</div>
+<div class="msgs" id="msgs"></div>
+<div class="inbar hide" id="inbar"><div class="in"><button class="ic" id="cMic" aria-label="Falar">MIC</button><input id="cIn" placeholder="Scrivi qui… (escreva aqui)" autocomplete="off" enterkeyhint="send"><button class="send" id="cSend" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div></div>
+</section>
+</div>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;height:64px;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:800;color:var(--mute)}
+.tabs button.on{color:var(--red)}
+.tabs svg{width:24px;height:24px}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;max-width:90vw;z-index:9;transition:opacity .3s}
+</style>
+<nav class="tabs" id="tabs">
+<button data-v="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>Início</button>
+<button data-v="units"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-4a3 3 0 0 0-2 1v15a2 2 0 0 1 2-2h4z"/></svg>Lições</button>
+<button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 5h16v11H9l-5 4z"/></svg>Conversa</button>
+</nav>
+<div class="toast hide" id="toast"></div>
+
+<script id="data" type="application/json">[{"t": "Primeiros contatos", "sub": "Saudações e apresentações", "intro": "Os italianos cumprimentam muito: ao entrar numa loja, num bar ou num elevador, um “Buongiorno!” abre portas. Até o meio da tarde use Buongiorno; depois, Buonasera.", "f": [["Buongiorno!", "buon-DJOR-no", "Bom dia!", "Vale da manhã até mais ou menos 15h–16h."], ["Buonasera!", "buo-na-SÊ-ra", "Boa tarde! / Boa noite!", "Usado ao chegar, a partir do meio da tarde."], ["Ciao!", "TCHÁU", "Oi! / Tchau!", "Informal: só com amigos, jovens ou quem já te tratou assim."], ["Salve!", "SAL-ve", "Olá!", "Meio-termo perfeito: educado sem ser formal."], ["Mi chiamo Carlos.", "mi KIA-mo KAR-los", "Meu nome é Carlos.", null], ["Come si chiama?", "KO-me si KIA-ma", "Como o(a) senhor(a) se chama?", "Forma educada. Entre amigos: Come ti chiami?"], ["Piacere!", "pia-TCHÊ-re", "Prazer!", null], ["Sono brasiliano. / Sono brasiliana.", "SO-no bra-zi-LIA-no / -na", "Sou brasileiro. / Sou brasileira.", "Prepare-se: brasileiros costumam ser recebidos com muita simpatia!"], ["Come sta?", "KO-me STA", "Como o(a) senhor(a) está?", "Informal: Come stai?"], ["Bene, grazie. E Lei?", "BÉ-ne, GRA-tsie. e LÊI", "Bem, obrigado(a). E o(a) senhor(a)?", null]]}, {"t": "Cortesia", "sub": "O básico para se virar", "intro": "Educação é moeda forte na Itália. “Per favore” e “grazie” transformam qualquer pedido. E “Prego” é a palavra mais versátil do país: serve para “de nada”, “pois não?” e “fique à vontade”.", "f": [["Per favore.", "per fa-VO-re", "Por favor.", null], ["Grazie mille!", "GRA-tsie MIL-le", "Muito obrigado(a)!", "Literalmente: “mil obrigados”."], ["Prego.", "PRÉ-go", "De nada. / Pois não? / Fique à vontade.", "Você vai ouvir isso o tempo todo."], ["Mi scusi.", "mi SKU-zi", "Com licença. / Desculpe.", "Formal: para chamar o garçom ou abordar um desconhecido."], ["Scusa.", "SKU-za", "Desculpa.", "Informal, para amigos."], ["Permesso.", "per-MÉS-so", "Com licença (para passar).", "Use no ônibus lotado ou ao entrar na casa de alguém."], ["Sì. / No.", "SI / NÓ", "Sim. / Não.", null], ["Va bene.", "va BÉ-ne", "Está bem. / Ok.", null], ["Arrivederci!", "a-rri-ve-DÊR-tchi", "Até logo! / Tchau!", "A despedida educada padrão."], ["Buona giornata!", "BUO-na djor-NA-ta", "Tenha um bom dia!", "À noite: Buona serata!"]]}, {"t": "Quando você não entende", "sub": "Frases de salvamento", "intro": "Ninguém espera que você fale perfeitamente. Mostrar que está tentando já gera boa vontade. Estas frases te tiram de qualquer aperto na conversa.", "f": [["Non capisco.", "non ka-PIS-ko", "Não entendo.", null], ["Parla inglese?", "PAR-la in-GLÊ-ze", "O(a) senhor(a) fala inglês?", null], ["Parlo poco italiano.", "PAR-lo PÓ-ko i-ta-LIA-no", "Falo pouco italiano.", null], ["Può ripetere, per favore?", "PUÓ ri-PÉ-te-re, per fa-VO-re", "Pode repetir, por favor?", null], ["Più piano, per favore.", "PIU PIA-no, per fa-VO-re", "Mais devagar, por favor.", "“Piano” aqui significa devagar, não o instrumento."], ["Come si dice … in italiano?", "KO-me si DI-tche … in i-ta-LIA-no", "Como se diz … em italiano?", "Ótima para aprender vocabulário na prática."], ["Che cosa significa?", "ke KO-za si-NHI-fi-ka", "O que significa?", null], ["Può scriverlo?", "PUÓ SKRI-ver-lo", "Pode escrever?", "Salva vidas com endereços, preços e horários."], ["Ho capito.", "ó ka-PI-to", "Entendi.", "O “h” é mudo: diga só “ó”."], ["Non lo so.", "non lo SÓ", "Não sei.", null]]}, {"t": "No restaurante e no café", "sub": "Comer bem é parte da viagem", "intro": "Na Itália, “un caffè” é sempre um espresso curtinho. Cappuccino é bebida de manhã. Tomar o café em pé no balcão costuma sair mais barato do que sentado à mesa, e o “coperto” (taxa de couvert) na conta é normal.", "f": [["Un tavolo per due, per favore.", "un TA-vo-lo per DU-e", "Uma mesa para dois, por favor.", "Troque o número: tre, quattro, cinque…"], ["Abbiamo una prenotazione.", "ab-BIA-mo U-na pre-no-ta-TSIO-ne", "Temos uma reserva.", null], ["Posso vedere il menù?", "PÓS-so ve-DÊ-re il me-NU", "Posso ver o cardápio?", null], ["Cosa mi consiglia?", "KO-za mi kon-SI-lha", "O que o(a) senhor(a) me recomenda?", "Pergunta de ouro: garçons adoram indicar o prato da casa."], ["Vorrei un caffè.", "vor-RÉI un kaf-FÉ", "Eu gostaria de um café.", "“Vorrei” (eu gostaria) é a forma mais educada de pedir qualquer coisa."], ["Un bicchiere di vino rosso.", "un bik-KIÉ-re di VI-no RÔS-so", "Uma taça de vinho tinto.", "Vinho branco: vino bianco."], ["Acqua naturale o frizzante?", "AK-kua na-tu-RA-le o frid-DZAN-te", "Água sem gás ou com gás?", "Você vai ouvir essa pergunta em toda refeição."], ["Sono allergico a… / Sono allergica a…", "SO-no al-LÉR-dji-ko a", "Sou alérgico a… / Sou alérgica a…", "Ex.: alle noci (nozes), al lattosio (lactose), al glutine (glúten)."], ["Era buonissimo!", "É-ra buo-NIS-si-mo", "Estava delicioso!", "Elogiar a comida é o melhor jeito de agradar."], ["Il conto, per favore.", "il KON-to, per fa-VO-re", "A conta, por favor.", "A conta não vem sozinha: é preciso pedir."]]}, {"t": "Transporte", "sub": "Trem, ônibus e táxi", "intro": "Os trens são a melhor forma de viajar entre cidades. Atenção: bilhetes regionais em papel precisam ser validados nas maquininhas antes de embarcar. Bilhetes de ônibus urbano costumam ser comprados em tabacarias (“tabacchi”) ou em aplicativos.", "f": [["Dov'è la stazione?", "do-VÉ la sta-TSIO-ne", "Onde fica a estação?", null], ["Un biglietto per Roma, per favore.", "un bi-LHÊT-to per RO-ma", "Uma passagem para Roma, por favor.", null], ["Andata e ritorno.", "an-DA-ta e ri-TOR-no", "Ida e volta.", "Só ida: solo andata."], ["A che ora parte il treno?", "a ke Ó-ra PAR-te il TRÊ-no", "A que horas sai o trem?", null], ["Da quale binario?", "da KUA-le bi-NA-rio", "De qual plataforma?", "“Binario” é a plataforma; olhe o painel “Partenze” (partidas)."], ["Questo treno va a Firenze?", "KUÊS-to TRÊ-no va a fi-RÉN-tse", "Este trem vai para Florença?", null], ["Dove posso comprare i biglietti dell'autobus?", "DO-ve PÓS-so kom-PRA-re i bi-LHÊT-ti del-LAU-to-bus", "Onde posso comprar bilhetes de ônibus?", null], ["Mi può chiamare un taxi?", "mi PUÓ kia-MA-re un TA-ksi", "Pode me chamar um táxi?", null], ["Quanto costa fino al centro?", "KUAN-to KÓS-ta FI-no al TCHÉN-tro", "Quanto custa até o centro?", "Pergunte antes de entrar no táxi."], ["Mi fermi qui, per favore.", "mi FÊR-mi KUI", "Pare aqui, por favor.", null]]}, {"t": "No hotel", "sub": "Hospedagem sem estresse", "intro": "Muitas cidades cobram uma pequena taxa de turismo por noite (“tassa di soggiorno”), paga direto no hotel. Não se assuste se ela não estiver no valor da reserva.", "f": [["Ho una prenotazione a nome di…", "ó U-na pre-no-ta-TSIO-ne a NO-me di", "Tenho uma reserva no nome de…", null], ["Avete una camera libera?", "a-VÊ-te U-na KA-me-ra LI-be-ra", "Vocês têm um quarto disponível?", null], ["Vorrei una camera matrimoniale.", "vor-RÉI U-na KA-me-ra ma-tri-mo-NIA-le", "Eu gostaria de um quarto de casal.", "Duas camas: camera doppia con letti singoli."], ["Per tre notti.", "per TRE NÓT-ti", "Por três noites.", null], ["La colazione è inclusa?", "la ko-la-TSIO-ne é in-KLU-za", "O café da manhã está incluso?", null], ["A che ora è il check-out?", "a ke Ó-ra é il tchek-AUT", "A que horas é o check-out?", null], ["Qual è la password del Wi-Fi?", "kua-LÉ la PAS-uord del UÁI-fai", "Qual é a senha do Wi-Fi?", null], ["L'aria condizionata non funziona.", "LA-ria kon-di-tsio-NA-ta non fun-TSIO-na", "O ar-condicionado não funciona.", "Troque o item: la doccia (chuveiro), la luce (luz)…"], ["Posso lasciare le valigie qui?", "PÓS-so la-CHA-re le va-LI-dje KUI", "Posso deixar as malas aqui?", "Ótimo para o dia do check-out."], ["Mi servono altri asciugamani.", "mi SÊR-vo-no AL-tri a-chu-ga-MA-ni", "Preciso de mais toalhas.", null]]}, {"t": "Compras", "sub": "Lojas, mercados e feiras", "intro": "Nas feiras e mercados, peça frios e queijos por “etto” (100 gramas). Em lojas, cumprimente ao entrar e ao sair. E guarde o “scontrino” (comprovante fiscal): é obrigatório recebê-lo.", "f": [["Quanto costa?", "KUAN-to KÓS-ta", "Quanto custa?", null], ["Sto solo guardando, grazie.", "sto SO-lo guar-DAN-do, GRA-tsie", "Só estou olhando, obrigado(a).", null], ["Posso provarlo?", "PÓS-so pro-VAR-lo", "Posso experimentar?", "Se for algo feminino (la giacca): Posso provarla?"], ["Avete una taglia più grande?", "a-VÊ-te U-na TA-lha piu GRAN-de", "Vocês têm um tamanho maior?", "Menor: più piccola."], ["Lo prendo.", "lo PRÉN-do", "Vou levar.", null], ["È troppo caro.", "é TRÓP-po KA-ro", "É caro demais.", null], ["Posso pagare con la carta?", "PÓS-so pa-GA-re kon la KAR-ta", "Posso pagar com cartão?", "Em dinheiro: in contanti."], ["Mi fa uno sconto?", "mi FA U-no SKON-to", "Me faz um desconto?", "Funciona melhor em feiras do que em lojas."], ["Mi può dare lo scontrino?", "mi PUÓ DA-re lo skon-TRI-no", "Pode me dar o comprovante?", null], ["Un etto di prosciutto, per favore.", "un ÉT-to di pro-CHUT-to", "Cem gramas de presunto, por favor.", "Due etti = 200 g; mezzo chilo = meio quilo."]]}, {"t": "Direções e lugares", "sub": "Para não se perder", "intro": "Os centros históricos são feitos para andar a pé. Quando pedir uma direção, comece com “Scusi” e preste atenção nas palavras-chave: destra (direita), sinistra (esquerda), dritto (reto).", "f": [["Dov'è il bagno?", "do-VÉ il BA-nho", "Onde fica o banheiro?", "Em bares, o banheiro costuma ser só para clientes."], ["Scusi, dov'è il Colosseo?", "SKU-zi, do-VÉ il ko-los-SÉ-o", "Com licença, onde fica o Coliseu?", "Troque o lugar: il Duomo, la piazza, la fermata…"], ["È lontano?", "é lon-TA-no", "É longe?", "Perto: vicino."], ["Si può andare a piedi?", "si PUÓ an-DA-re a PIÉ-di", "Dá para ir a pé?", null], ["Sempre dritto.", "SÉM-pre DRIT-to", "Sempre em frente.", null], ["Giri a destra. / Giri a sinistra.", "DJI-ri a DÉS-tra / a si-NIS-tra", "Vire à direita. / Vire à esquerda.", null], ["Mi sono perso. / Mi sono persa.", "mi SO-no PÉR-so / PÉR-sa", "Estou perdido. / Estou perdida.", null], ["Può mostrarmelo sulla mappa?", "PUÓ mos-TRAR-me-lo SUL-la MAP-pa", "Pode me mostrar no mapa?", "Aponte para o celular: ajuda muito."], ["C'è una farmacia qui vicino?", "TCHÉ U-na far-ma-TCHI-a KUI vi-TCHI-no", "Tem uma farmácia aqui perto?", "“C'è…?” = “Tem…?”. Serve para tudo."], ["A che ora apre il museo?", "a ke Ó-ra A-pre il mu-ZÉ-o", "A que horas abre o museu?", "Fecha: chiude (KIU-de). Muitos museus fecham às segundas."]]}, {"t": "Saúde e emergências", "sub": "Para ter à mão, por precaução", "intro": "O número único de emergência na Itália (e em toda a União Europeia) é o 112. Farmácias são marcadas por uma cruz verde luminosa, e sempre há uma de plantão na cidade (“farmacia di turno”).", "f": [["Aiuto!", "a-IU-to", "Socorro!", null], ["Chiami un'ambulanza!", "KIA-mi u-nam-bu-LAN-tsa", "Chame uma ambulância!", null], ["Chiami la polizia!", "KIA-mi la po-li-TSI-a", "Chame a polícia!", null], ["Ho bisogno di un medico.", "ó bi-ZO-nho di un MÉ-di-ko", "Preciso de um médico.", null], ["Mi sento male.", "mi SÉN-to MA-le", "Estou passando mal.", null], ["Mi fa male qui.", "mi fa MA-le KUI", "Dói aqui.", "Aponte para o local enquanto fala."], ["Dov'è l'ospedale più vicino?", "do-VÉ los-pe-DA-le piu vi-TCHI-no", "Onde fica o hospital mais próximo?", "Pronto soccorso = pronto-socorro."], ["Ho perso il passaporto.", "ó PÉR-so il pas-sa-PÓR-to", "Perdi o passaporte.", "Procure também o consulado do Brasil mais próximo."], ["Mi hanno rubato il portafoglio.", "mi AN-no ru-BA-to il por-ta-FÓ-lho", "Roubaram minha carteira.", null], ["Ho bisogno di qualcosa per il mal di testa.", "ó bi-ZO-nho di kual-KÓ-za per il mal di TÉS-ta", "Preciso de algo para dor de cabeça.", "Dor de estômago: mal di stomaco; febre: febbre."]]}, {"t": "Conversa e simpatia", "sub": "Expressões que soam italianas", "intro": "Aqui está o tempero do idioma: expressões que os italianos usam o tempo todo. Solte uma delas na hora certa e você vai arrancar sorrisos.", "f": [["Che bello!", "ke BÉL-lo", "Que lindo! / Que legal!", null], ["Mi piace molto!", "mi PIA-tche MOL-to", "Gosto muito!", "Para coisas no plural: Mi piacciono molto!"], ["Che buono!", "ke BUÓ-no", "Que gostoso!", "Para comida e bebida."], ["Dai!", "DÁI", "Vamos! / Ah, para! / Fala sério!", "Muda de sentido conforme o tom de voz."], ["Magari!", "ma-GA-ri", "Quem dera!", null], ["Boh!", "BÓ", "Sei lá!", "Acompanhe com um dar de ombros, bem italiano."], ["Non vedo l'ora!", "non VÊ-do LÓ-ra", "Mal posso esperar!", null], ["In bocca al lupo!", "in BÓK-ka al LU-po", "Boa sorte!", "Literalmente “na boca do lobo”. Resposta: Crepi! (KRÉ-pi)."], ["Cin cin! / Salute!", "tchin TCHIN / sa-LU-te", "Saúde! (no brinde)", "“Salute!” também se diz quando alguém espirra."], ["Alla prossima!", "AL-la PRÓS-si-ma", "Até a próxima!", null]]}]</script>
+<script>
+{
+const U=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+const SLOW='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 17h15a3 3 0 0 0 3-3v-1h-2M5 17a7 7 0 0 1 13-3M8 17v2M15 17v2"/></svg>';
+const MIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+document.querySelectorAll('.ic').forEach(b=>{if(b.textContent==='SPK')b.innerHTML=SPK;if(b.textContent==='MIC')b.innerHTML=MIC});
+
+/* ---------- progresso (só neste navegador) ---------- */
+const KEY='parla-v1';
+let S={xp:0,done:{},seen:0,chats:0,streak:0,last:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+function touchDay(){const t=today();if(S.last===t)return;const y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=S.last===ys?S.streak+1:1;S.last=t;save()}
+function paintStats(){$('pXp').textContent=S.xp;$('pStreak').textContent=S.streak;$('sDone').textContent=Object.keys(S.done).length;$('sWords').textContent=S.seen;$('sChat').textContent=S.chats;
+ const nx=U.findIndex((u,i)=>!S.done[i]);$('goNext').textContent=nx<0?'Revisar uma lição':'Começar a lição '+(nx+1)+': '+U[nx].t}
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hide'),3200)}
+
+/* ---------- recursos do Claude: IA, voz e microfone ---------- */
+let AI=true;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function say(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=slow?.7:.92;const v=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));const best=v.find(x=>/google|natural|premium|enhanced|alice|federica|elsa/i.test(x.name))||v[0];if(best)u.voice=best;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Áudio indisponível neste aparelho')}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+let rec=null;
+function listen(btn,onDone,onPart){if(!SR){toast('Seu navegador não tem reconhecimento de voz. Use o Chrome ou digite.');return false}
+ if(rec){rec.stop();return true}
+ rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;let fin='';
+ rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=' '+r[0].transcript;else part+=r[0].transcript}if(onPart)onPart((fin+' '+part).trim())};
+ rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microfone não autorizado. Libere nas configurações do navegador ou digite.')};
+ rec.onend=()=>{btn.classList.remove('on');rec=null;onDone(fin.trim())};
+ try{rec.start();btn.classList.add('on')}catch(e){rec=null;toast('Não consegui ligar o microfone. Tente de novo.')}
+ return true}
+
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function score(target,said){const a=norm(target.split('/')[0]),pool=norm(said);if(!a.length)return 0;let h=0;a.forEach(w=>{const i=pool.findIndex(x=>x===w||(w.length>3&&lev(x,w)<=1));if(i>-1){h++;pool.splice(i,1)}});return Math.round(h/a.length*100)}
+
+async function api(kind,body){const r=await fetch('/api/'+kind,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'http'};const j=await r.json();return j.text||''}
+function parseJ(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}}
+
+/* ---------- navegação ---------- */
+let view='home';
+function show(v){view=v;['home','units','lesson','chat'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
+ $('tabs').classList.toggle('hide',v==='lesson');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ $('inbar').classList.toggle('hide',v!=='chat');if(v==='home')paintStats();if(v==='units')paintUnits();if(v==='chat')openChat();window.scrollTo(0,0)}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+
+/* ---------- início ---------- */
+const all=U.flatMap(u=>u.f);
+const dIdx=(()=>{const d=new Date();return (d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length})();
+$('dIt').textContent=all[dIdx][0];$('dPr').textContent='[ '+all[dIdx][1]+' ]';$('dPt').textContent=all[dIdx][2];
+$('dSay').onclick=()=>say(all[dIdx][0]);
+$('goNext').onclick=()=>{const nx=U.findIndex((u,i)=>!S.done[i]);startLesson(nx<0?Math.floor(Math.random()*U.length):nx)};
+$('goChat').onclick=()=>show('chat');
+const h=new Date().getHours();$('hello').textContent=(h<16?'Buongiorno!':'Buonasera!')+' Vamos aprender italiano?';
+
+function paintUnits(){$('unitList').innerHTML=U.map((u,i)=>{const s=S.done[i]||0;return `<button class="unit${s?' done':''}" data-u="${i}"><div class="n">${i+1}</div><div style="flex:1"><h3>${esc(u.t)}</h3><p>${esc(u.sub)}</p></div><span class="stars" aria-label="${s} de 3 estrelas">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span></button>`}).join('')}
+$('unitList').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)startLesson(+b.dataset.u)});
+
+/* ---------- lição ---------- */
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const first=s=>s.split(' / ')[0];
+let L=null;
+function startLesson(u){touchDay();const f=U[u].f;const steps=[{k:'intro'}];
+ [[0,5],[5,10]].forEach(([a,b])=>{const grp=f.slice(a,b);grp.forEach((p,i)=>steps.push({k:'learn',p,n:a+i}));
+  const kinds=shuf(['tr','ouve','monte','diz','monte','tr']).slice(0,5);const qs=shuf(grp);
+  kinds.forEach((k,i)=>steps.push({k,p:qs[i%qs.length],grp:f}))});
+ steps.push({k:'end'});L={u,steps,i:0,ok:0,tot:0,xp:0};show('lesson');render()}
+$('lQuit').onclick=()=>{L=null;show('units')};
+
+function setFoot(state,msg,btn){const f=$('lFoot');f.className='foot'+(state?' '+state:'');const fb=$('fb');if(msg){fb.innerHTML=msg;fb.classList.remove('hide')}else fb.classList.add('hide');$('lNext').textContent=btn||'Continuar';$('lNext').disabled=false}
+
+function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.length-1)*100)+'%';const g=$('stage');L.answer=null;L.checked=false;setFoot('',null);
+ const u=U[L.u];
+ if(st.k==='intro'){g.innerHTML=`<p class="lbl">Lição ${L.u+1}</p><h2 class="ttl">${esc(u.t)}</h2><p class="sub">${esc(u.sub)}</p><div class="big"><p style="margin:0">${esc(u.intro)}</p></div><p class="sub" style="margin-top:14px">Você vai ouvir, repetir em voz alta e praticar 10 frases. Leva uns 5 minutos.</p>`;setFoot('',null,'Vamos lá!');return}
+ if(st.k==='end'){const pc=L.tot?Math.round(L.ok/L.tot*100):100;const stars=pc>=90?3:pc>=70?2:1;S.done[L.u]=Math.max(S.done[L.u]||0,stars);S.xp+=L.xp+10;save();
+  g.innerHTML=`<div class="done-pic"><b>Bravissimo!</b><p class="stars" style="font-size:34px">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p class="q">Lição ${L.u+1} concluída</p><p class="sub">Acertos: ${L.ok} de ${L.tot} (${pc}%) · +${L.xp+10} XP</p></div><div class="card"><p class="lbl">Próximo passo</p><p style="margin:0">Use estas frases numa conversa com a Giulia, sobre o tema desta lição.</p></div><button class="btn sea" id="endChat">Praticar conversando</button>`;
+  $('endChat').onclick=()=>{const sc=SC.findIndex(s=>s.u===L.u);chatScen=sc<0?0:sc;chatFresh=true;L=null;show('chat')};
+  setFoot('',null,L.u<U.length-1?'Próxima lição':'Ver lições');return}
+ const p=st.p;
+ if(st.k==='learn'){S.seen=Math.min(100,S.seen+1);save();
+  g.innerHTML=`<p class="lbl">Frase nova · ${st.n+1} de 10</p><div class="big"><div class="row" style="align-items:flex-start"><div style="flex:1"><div class="it">${esc(p[0])}</div><div class="pr">[ ${esc(p[1])} ]</div><div class="pt" style="font-size:18px;margin-top:6px">${esc(p[2])}</div></div><div style="display:grid;gap:8px"><button class="ic" id="sA" aria-label="Ouvir">${SPK}</button><button class="ic" id="sS" aria-label="Ouvir devagar">${SLOW}</button></div></div>${p[3]?`<div class="tip"><b>Dica:</b> ${esc(p[3])}</div>`:''}
+  <div class="speak"><button class="ic" id="mic" aria-label="Repetir em voz alta">${MIC}</button><div style="flex:1"><b id="spT">Agora repita em voz alta</b><small id="spS">Toque no microfone e fale a frase.</small><div class="meter hide" id="spM"><i></i></div></div></div>
+  <button class="ask" id="why">Por que se diz assim? Pergunte à Giulia</button><div class="explain" id="exp"></div></div>`;
+  $('sA').onclick=()=>say(first(p[0]));$('sS').onclick=()=>say(first(p[0]),true);
+  $('mic').onclick=function(){listen(this,t=>{if(!t){$('spS').textContent='Não ouvi nada. Tente de novo.';return}const sc=score(p[0],t);$('spT').textContent=sc>=80?'Perfetto! Ótima pronúncia':sc>=50?'Quase lá! Tente mais uma vez':'Vamos de novo, ouça e repita';$('spS').textContent='Entendi: “'+t+'”';const m=$('spM');m.classList.remove('hide');m.firstChild.style.width=sc+'%';if(sc>=80){L.xp+=2}},t=>{$('spS').textContent=t})};
+  $('why').onclick=async function(){this.disabled=true;$('exp').innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+   try{const t=await api('explain',{it:p[0],pt:p[2]});$('exp').textContent=t.replace(/[*#_]/g,'')}
+   catch(e){$('exp').textContent=e&&e.code==='rate_limited'?'Muitas perguntas seguidas. Tente daqui a pouco.':'A Giulia não conseguiu responder agora. Tente de novo.';}};
+  setFoot('',null,'Entendi, próxima');return}
+ L.tot++;const others=shuf(st.grp.filter(x=>x!==p));
+ if(st.k==='tr'||st.k==='ouve'||st.k==='diz'){
+  const opts=shuf([p,...others.slice(0,3)]);const showPT=st.k!=='diz';
+  const head=st.k==='tr'?`<p class="q">O que significa?</p><div class="big row" style="margin-bottom:14px"><div style="flex:1" class="it">${esc(p[0])}</div><button class="ic" id="qA">${SPK}</button></div>`
+   :st.k==='ouve'?`<p class="q">Ouça e escolha a frase certa</p><div class="row" style="margin-bottom:14px;justify-content:center;gap:16px"><button class="ic" id="qA" style="width:84px;height:84px">${SPK}</button><button class="ic" id="qS">${SLOW}</button></div>`
+   :`<p class="q">Como se diz em italiano?</p><div class="big" style="margin-bottom:14px"><div class="pt" style="font-size:22px">${esc(p[2])}</div></div>`;
+  const label=o=>st.k==='tr'?o[2]:o[0];
+  g.innerHTML=head+`<div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(label(o))}</button>`).join('')}</div>`;
+  if($('qA'))$('qA').onclick=()=>say(first(p[0]));if($('qS'))$('qS').onclick=()=>say(first(p[0]),true);
+  if(st.k==='ouve')setTimeout(()=>say(first(p[0])),300);
+  g.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||L.checked)return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.answer={pick:opts[+b.dataset.i],btn:b,opts};setFoot('',null,'Verificar')};
+  $('lNext').disabled=true;setFoot('',null,'Verificar');$('lNext').disabled=true;return}
+ if(st.k==='monte'){const words=first(p[0]).split(' ');const extra=shuf(others.flatMap(o=>first(o[0]).split(' '))).filter(w=>!words.includes(w)).slice(0,Math.max(2,5-words.length));
+  const toks=shuf([...words,...extra]);L.answer={k:'monte',sel:[],words};
+  g.innerHTML=`<p class="q">Monte a frase em italiano</p><div class="big" style="margin-bottom:10px"><div class="pt" style="font-size:20px">${esc(p[2])}</div></div><div class="ans" id="ans"></div><div class="bank" id="bank">${toks.map((t,i)=>`<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}</div>`;
+  const paint=()=>{$('ans').innerHTML=L.answer.sel.map((i,k)=>`<button class="tok" data-k="${k}">${esc(toks[i])}</button>`).join('');$('bank').querySelectorAll('.tok').forEach(b=>b.classList.toggle('used',L.answer.sel.includes(+b.dataset.i)));$('lNext').disabled=!L.answer.sel.length};
+  $('bank').onclick=e=>{const b=e.target.closest('.tok');if(!b||L.checked||b.classList.contains('used'))return;L.answer.sel.push(+b.dataset.i);paint()};
+  $('ans').onclick=e=>{const b=e.target.closest('.tok');if(!b||L.checked)return;L.answer.sel.splice(+b.dataset.k,1);paint()};
+  L.answer.toks=toks;setFoot('',null,'Verificar');$('lNext').disabled=true}}
+
+$('lNext').onclick=()=>{if(!L)return;const st=L.steps[L.i];
+ if(st.k==='end'){const n=L.u+1;L=null;if(n<U.length)startLesson(n);else show('units');return}
+ const isQ=['tr','ouve','diz','monte'].includes(st.k);
+ if(isQ&&!L.checked){if(!L.answer)return;L.checked=true;let good;const p=st.p;
+  if(st.k==='monte'){const said=L.answer.sel.map(i=>L.answer.toks[i]).join(' ');good=norm(said).join(' ')===norm(first(p[0])).join(' ')}
+  else{good=L.answer.pick===p;L.answer.btn.classList.add(good?'good':'bad');if(!good)document.querySelectorAll('.opt').forEach((b,i)=>{if(L.answer.opts[i]===p)b.classList.add('good')})}
+  if(good){L.ok++;L.xp+=5}
+  say(first(p[0]));
+  setFoot(good?'good':'bad',good?shuf(['Esatto!','Bravo!','Perfetto!','Benissimo!'])[0]+`<small>${esc(p[0])} = ${esc(p[2])}</small>`:'Quase! A resposta certa é:'+`<small>${esc(p[0])} = ${esc(p[2])}</small>`,'Continuar');return}
+ L.i++;render()};
+
+/* ---------- conversa ---------- */
+const SC=[{n:'Conversa livre',d:'uma conversa simples para se conhecerem: nome, de onde é, por que quer aprender italiano',u:0},{n:'No café',d:'você é a atendente de um bar/café em Roma e o aluno é o cliente',u:3},{n:'No hotel',d:'você é a recepcionista de um hotel em Florença e o aluno faz o check-in',u:5},{n:'Na estação',d:'você trabalha na bilheteria da estação de trem de Milão e o aluno quer comprar passagem',u:4},{n:'Pedindo direções',d:'você é uma moradora de Veneza na rua e o aluno está perdido e pede direções',u:7},{n:'Fazendo compras',d:'você é a vendedora de uma loja de roupas ou de um mercado em Nápoles',u:6},{n:'No restaurante',d:'você é a garçonete de uma trattoria em Bolonha',u:3}];
+let chatScen=0,chatFresh=true,hist=[],busy=false;
+$('scen').innerHTML=SC.map((s,i)=>`<button class="chip" data-s="${i}">${esc(s.n)}</button>`).join('');
+$('scen').onclick=e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;chatScen=+b.dataset.s;chatFresh=true;openChat(true)};
+function openChat(force){document.querySelectorAll('.chip').forEach((c,i)=>c.classList.toggle('on',i===chatScen));
+ if(!chatFresh&&!force)return;chatFresh=false;hist=[];$('msgs').innerHTML='';
+ if(!AI){$('msgs').innerHTML=`<div class="m g"><div class="who"><span class="av">G</span>Giulia</div><div class="it">Ciao! Sono Giulia.</div><div class="pt">Oi! Eu sou a Giulia.</div></div>`;return}
+ $('msgs').innerHTML=`<div class="m g"><div class="who"><span class="av">G</span>Giulia</div><div class="it">Ciao! Sono Giulia.</div><div class="pt trn">Oi! Eu sou a Giulia.</div><button class="mini" id="startC">${SPK} Toque para começar: ${esc(SC[chatScen].n)}</button></div>`;
+ $('startC').onclick=function(){this.remove();turn(null)};paintTr()}
+function paintTr(){document.querySelectorAll('.trn').forEach(e=>e.classList.toggle('hide',!$('oTr').checked))}
+$('oTr').onchange=paintTr;
+
+
+
+function addMsg(html,cls){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;$('msgs').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
+async function turn(userText){if(busy)return;busy=true;document.querySelectorAll('.sugg').forEach(s=>s.remove());
+ if(userText){addMsg(esc(userText),'u');hist.push({r:'Aluno',t:userText})}
+ const wait=addMsg('<div class="who"><span class="av">G</span>Giulia</div><span class="dots"><span></span><span></span><span></span></span>','g');
+ try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};
+  hist.push({r:'Giulia',t:j.it});if(userText){S.chats++;touchDay();S.xp+=3;save()}
+  wait.innerHTML=`<div class="who"><span class="av">G</span>Giulia</div><div class="it">${esc(j.it)}</div><div class="pt trn">${esc(j.pt)}</div>${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button> <button class="mini" data-slow>${SLOW} Devagar</button>`;
+  wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
+  if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
+   s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
+  paintTr();if($('oVoice').checked)say(j.it)}
+ catch(e){wait.innerHTML='<div class="who"><span class="av">G</span>Giulia</div>'+(e&&e.code==='rate_limited'?'Scusa! Muitas mensagens seguidas. Espere um minutinho e tente de novo.':e&&e.code==='not_granted'?'Não consegui responder agora.':'Scusa, não entendi direito. Pode mandar de novo?')}
+ busy=false}
+$('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
+$('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
+$('cMic').onclick=function(){listen(this,t=>{if(t){$('cIn').value=t;$('cSend').click()}},t=>{$('cIn').value=t.trim()})};
+
+touchDay();paintStats();
+}
+</script>
+</body></html>
