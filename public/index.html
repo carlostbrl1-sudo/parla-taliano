@@ -150,6 +150,14 @@ h2.ttl{font-size:28px;margin:6px 0 4px}.sub{color:var(--mute);margin:0 0 14px}
 .send{width:48px;height:48px;flex:none;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
 .opts2{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:10px}
 .opts2 label{display:flex;gap:6px;align-items:center;min-height:36px}
+.vpanel{position:fixed;inset:auto 0 64px 0;z-index:5;background:var(--card);border-top:2px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px 20px;text-align:center;box-shadow:0 -10px 30px rgba(0,0,0,.12)}
+.orb{width:96px;height:96px;margin:0 auto 8px;border-radius:50%;background:var(--seaS);display:grid;place-items:center}
+.orb span{width:56px;height:56px;border-radius:50%;background:var(--sea);transition:transform .2s}
+.orb.listen span{background:var(--red);animation:pulse 1.1s infinite}
+.orb.think span{background:var(--lemon);animation:bl 1s infinite}
+.orb.talk span{background:var(--sea);animation:talk .5s infinite alternate}
+@keyframes talk{to{transform:scale(1.18)}}
+.vst{font-family:Fraunces;font-weight:800;font-size:20px;margin:0}.vtx{color:var(--mute);min-height:24px;margin:4px 0 12px;font-size:15px}
 .note{background:var(--lemS);border-radius:12px;padding:10px 12px;font-size:14.5px}
 </style>
 <section id="v-chat" class="hide">
@@ -157,6 +165,9 @@ h2.ttl{font-size:28px;margin:6px 0 4px}.sub{color:var(--mute);margin:0 0 14px}
 <div class="scen" id="scen"></div>
 <div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
 <div class="note hide" id="noAi">A conversa com a Giulia funciona quando o app é aberto pelo Claude, com a conta conectada. As lições funcionam normalmente.</div>
+<button class="btn" id="vStart" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Conversar por voz, sem as mãos</button>
+<div class="vpanel hide" id="vPanel"><div class="orb" id="orb"><span></span></div><p class="vst" id="vSt">Ouvindo…</p><p class="vtx" id="vTx"></p>
+<div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><button class="chip" id="vLang">Vou falar em: italiano</button><button class="chip" id="vStop">Encerrar</button></div></div>
 <div class="msgs" id="msgs"></div>
 <div class="inbar hide" id="inbar"><div class="in"><button class="ic" id="cMic" aria-label="Falar">MIC</button><input id="cIn" placeholder="Scrivi qui… (escreva aqui)" autocomplete="off" enterkeyhint="send"><button class="send" id="cSend" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg></button></div></div>
 </section>
@@ -202,12 +213,12 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');
 /* ---------- recursos do Claude: IA, voz e microfone ---------- */
 let AI=true;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function say(t,slow){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.rate=slow?.7:.92;const v=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));const best=v.find(x=>/google|natural|premium|enhanced|alice|federica|elsa/i.test(x.name))||v[0];if(best)u.voice=best;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Áudio indisponível neste aparelho')}}
+function say(t,slow,lang){return new Promise(res=>{try{const L2=lang||'it-IT';const u=new SpeechSynthesisUtterance(t);u.lang=L2;let ok=false;const fin=()=>{if(!ok){ok=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,Math.max(4000,t.length*140/(slow?.7:1)));u.rate=slow?.7:.92;const v=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(L2.slice(0,2).toLowerCase()));const best=v.find(x=>/google|natural|premium|enhanced|alice|federica|elsa/i.test(x.name))||v[0];if(best)u.voice=best;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Áudio indisponível neste aparelho');res()}})}
 try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 let rec=null;
 function listen(btn,onDone,onPart){if(!SR){toast('Seu navegador não tem reconhecimento de voz. Use o Chrome ou digite.');return false}
  if(rec){rec.stop();return true}
- rec=new SR();rec.lang='it-IT';rec.interimResults=true;rec.continuous=false;let fin='';
+ rec=new SR();rec.lang=listen.lang||'it-IT';rec.interimResults=true;rec.continuous=false;let fin='';
  rec.onresult=e=>{let part='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=' '+r[0].transcript;else part+=r[0].transcript}if(onPart)onPart((fin+' '+part).trim())};
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Microfone não autorizado. Libere nas configurações do navegador ou digite.')};
  rec.onend=()=>{btn.classList.remove('on');rec=null;onDone(fin.trim())};
@@ -225,7 +236,7 @@ function parseJ(t){const m=String(t).match(/\{[\s\S]*\}/);if(!m)return null;try{
 let view='home';
 function show(v){view=v;['home','units','lesson','chat'].forEach(k=>$('v-'+k).classList.toggle('hide',k!==v));
  $('tabs').classList.toggle('hide',v==='lesson');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
- $('inbar').classList.toggle('hide',v!=='chat');if(v==='home')paintStats();if(v==='units')paintUnits();if(v==='chat')openChat();window.scrollTo(0,0)}
+ $('inbar').classList.toggle('hide',v!=='chat');if(v!=='chat'&&typeof vStop==='function'&&VM)vStop();if(v==='home')paintStats();if(v==='units')paintUnits();if(v==='chat')openChat();window.scrollTo(0,0)}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 
 /* ---------- início ---------- */
@@ -318,7 +329,7 @@ $('oTr').onchange=paintTr;
 
 
 function addMsg(html,cls){const d=document.createElement('div');d.className='m '+cls;d.innerHTML=html;$('msgs').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
-async function turn(userText){if(busy)return;busy=true;document.querySelectorAll('.sugg').forEach(s=>s.remove());
+async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;document.querySelectorAll('.sugg').forEach(s=>s.remove());
  if(userText){addMsg(esc(userText),'u');hist.push({r:'Aluno',t:userText})}
  const wait=addMsg('<div class="who"><span class="av">G</span>Giulia</div><span class="dots"><span></span><span></span><span></span></span>','g');
  try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};
@@ -327,11 +338,30 @@ async function turn(userText){if(busy)return;busy=true;document.querySelectorAll
   wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
   if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
    s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
-  paintTr();if($('oVoice').checked)say(j.it)}
+  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it)}
  catch(e){wait.innerHTML='<div class="who"><span class="av">G</span>Giulia</div>'+(e&&e.code==='rate_limited'?'Scusa! Muitas mensagens seguidas. Espere um minutinho e tente de novo.':e&&e.code==='not_granted'?'Não consegui responder agora.':'Scusa, não entendi direito. Pode mandar de novo?')}
- busy=false}
+ busy=false;return out}
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
 $('cIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('cSend').click()}});
+let VM=false,vEmpty=0;
+function vState(k,t){$('orb').className='orb '+k;$('vSt').textContent=t}
+function vListen(){if(!VM)return;vState('listen','Ouvindo… pode falar');$('vTx').textContent='';
+ const ok=listen($('cMic'),async t=>{if(!VM)return;
+  if(!t){vEmpty++;if(vEmpty>=3){vState('','Pausado. Toque na bolinha para continuar');return}return vListen()}
+  vEmpty=0;$('vTx').textContent='Você: '+t;vState('think','Giulia está pensando…');
+  const j=await turn(t,true);if(!VM)return;
+  if(j){vState('talk','Giulia está falando…');$('vTx').textContent=j.it;await say(j.it);
+   if(j.correcao&&VM){$('vTx').textContent='Correção: '+j.correcao;await say(j.correcao,false,'pt-BR')}}
+  vListen()},t=>{$('vTx').textContent=t});
+ if(!ok)vStop()}
+function vStop(){VM=false;try{speechSynthesis.cancel()}catch(e){}if(rec)rec.stop();$('vPanel').classList.add('hide');$('vStart').classList.remove('hide')}
+$('vStart').onclick=async()=>{if(!SR){toast('Seu navegador não tem reconhecimento de voz. Use o Chrome (Android/computador) ou o Safari atualizado.');return}
+ VM=true;vEmpty=0;$('vStart').classList.add('hide');$('vPanel').classList.remove('hide');
+ if(!hist.length){$('startC')&&$('startC').remove();vState('think','Giulia está chegando…');const j=await turn(null,true);if(j&&VM){vState('talk','Giulia está falando…');$('vTx').textContent=j.it;await say(j.it)}}
+ vListen()};
+$('orb').onclick=()=>{if(VM&&!rec&&$('orb').className.trim()==='orb'){vEmpty=0;vListen()}};
+$('vStop').onclick=vStop;
+$('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Vou falar em: '+(listen.lang==='pt-BR'?'português':'italiano')};
 $('cMic').onclick=function(){listen(this,t=>{if(t){$('cIn').value=t;$('cSend').click()}},t=>{$('cIn').value=t.trim()})};
 
 touchDay();paintStats();
