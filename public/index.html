@@ -427,7 +427,7 @@ function paintStats(){const lv=level();$('pXp').textContent=S.xp;$('pStreak').te
  else{const D=chCur(),rows=taskRows(D,S.ch.cur);$('hTitle').textContent='Dia '+D.d+': '+D.title;$('hTasks').innerHTML=rows.map(r=>`<li><span class="ck ${r.v>=r.n?'on':''}">${r.v>=r.n?CHECK:''}</span>${esc(r.t)}${r.n>1?` (${Math.min(r.v,r.n)}/${r.n})`:''}</li>`).join('');$('goCh').textContent='Fazer o desafio de hoje'}}
 
 /* ---------- parabéns com foto (foco no rosto) ---------- */
-const FOTOS=['fotos/1.jpg','fotos/2.jpg','fotos/3.jpg','fotos/4.jpg'];FOTOS.forEach(f=>{const i=new Image();i.src=f});
+const FOTOS=['fotos/1.jpg','fotos/2.jpg','fotos/3.jpg','fotos/4.jpg','fotos/5.jpg','fotos/6.jpg'];FOTOS.forEach(f=>{const i=new Image();i.src=f});
 let fotoI=Math.floor(Math.random()*FOTOS.length),celeT=0;
 function cheer(big,txt){const c=$('cele');fotoI=(fotoI+1)%FOTOS.length;
  const words=txt||shuf(['Bravissima!','Perfetto!','Brava!','Che brava!','Parabéns!','Ottimo!','Fantastico!'])[0];
