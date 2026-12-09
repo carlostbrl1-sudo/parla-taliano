@@ -297,7 +297,7 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 <button class="btn" id="vStart" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Conversar por voz, sem as mãos</button>
 <div class="opts2"><label><input type="checkbox" id="oTr" checked> Mostrar tradução</label><label><input type="checkbox" id="oVoice" checked> Giulia fala em voz alta</label></div>
 <div class="vpanel hide" id="vPanel" role="dialog" aria-label="Conversa por voz com a Giulia">
-<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vTr">Tradução: ligada</button></div>
+<div class="vtop"><span class="av" id="vAv"></span><div><b>Giulia</b><small id="vScen">Conversa livre</small></div><button class="tr" id="vTr">Explicar em português: sim</button></div>
 <div class="vmid"><div class="orb idle" id="orb" aria-label="Toque para falar ou interromper"></div><div class="bars off" id="vBars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="vst" id="vSt">Toque na bola para começar</p><div class="vcap" id="vCap"></div></div>
 <div class="vbot"><button class="vlang" id="vLang">Falo em: italiano</button><button class="vb" id="vMute" aria-label="Pausar microfone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="vb x" id="vStop" aria-label="Encerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 </div>
@@ -664,7 +664,7 @@ async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;d
   wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
   if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
    s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
-  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it)}
+  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it,false,'it-IT').then(()=>{if($('oTr').checked&&j.pt)return say('Em português: '+j.pt,false,'pt-BR')}).then(()=>{if(j.correcao)return say('Uma correção: '+j.correcao,false,'pt-BR')})}
  catch(e){wait.innerHTML=`<div class="who">${AVS}Giulia</div>`+(e&&e.code==='rate_limited'?'Scusa! Muitas mensagens seguidas. Espere um minutinho e tente de novo.':'Scusa, não consegui responder agora. Pode mandar de novo?')}
  busy=false;return out}
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
@@ -679,7 +679,11 @@ function drawBars(el,v,max){if(!el)return;const bs=el.children,n=bs.length;for(l
 let heardAny=false,quietT=0;
 const lvl=v=>{$('orb').style.setProperty('--lv',v.toFixed(2));drawBars($('vBars'),v,44);if(v>.2&&!heardAny){heardAny=true;clearTimeout(quietT);if(!$('orb').classList.contains('talk'))vState('listen','Estou te ouvindo… pode continuar')}};
 async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.pt,fix:j.correcao});
- await say(j.it);if(VM&&vTalking&&j.correcao){await say(j.correcao,false,'pt-BR')}vTalking=false}
+ await say(j.it,false,'it-IT');
+ if(VM&&vTalking&&vTrOn&&j.pt){await say('Em português: '+j.pt,false,'pt-BR')}
+ if(VM&&vTalking&&j.correcao){await say('Uma correção: '+j.correcao,false,'pt-BR')}
+ if(VM&&vTalking&&vTrOn&&j.dica){await say('Dica: '+j.dica,false,'pt-BR')}
+ vTalking=false}
 function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
  vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
  quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
@@ -703,7 +707,7 @@ $('orb').onclick=()=>{audioCtx();if(!VM)return;
  if($('orb').classList.contains('idle')){vEmpty=0;vMuted=false;$('vMute').classList.remove('muted');vListen()}};
 $('vMute').onclick=function(){vMuted=!vMuted;this.classList.toggle('muted',vMuted);if(vMuted){if(recActive)recActive.stop();vState('idle','Microfone pausado')}else{audioCtx();vListen()}};
 $('vStop').onclick=vStop;
-$('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Tradução: '+(vTrOn?'ligada':'desligada')};
+$('vTr').onclick=function(){vTrOn=!vTrOn;this.textContent='Explicar em português: '+(vTrOn?'sim':'não')};
 $('vLang').onclick=function(){listen.lang=listen.lang==='pt-BR'?'it-IT':'pt-BR';this.textContent='Falo em: '+(listen.lang==='pt-BR'?'português':'italiano')};
 $('cMic').onclick=function(){hear(this,{lang:listen.lang==='pt-BR'?'pt':'it',onStart:()=>{$('cIn').placeholder='Ouvindo… fale agora'},onBusy:()=>{$('cIn').placeholder='Entendendo…'}},r=>{$('cIn').placeholder='Scrivi qui… (escreva aqui)';if(r.error){toast('Não consegui entender o áudio agora. Tente de novo.');return}if(!r.text){toast('Não ouvi nada. Fale mais perto do celular.');return}$('cIn').value=r.text;$('cSend').click()})};
 
