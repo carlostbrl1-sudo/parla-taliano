@@ -514,8 +514,8 @@ function hear(btn,opts,cb){
    const tick=()=>{if(mr.state!=='recording')return;an.getByteTimeDomainData(b);let m=0;for(let i=0;i<b.length;i++){const v=Math.abs(b[i]-128);if(v>m)m=v}peak=Math.max(peak,m);const now=Date.now();
     const dt=now-prevT;prevT=now;if(m>18){loudMs+=dt;last=now;if(loudMs>350)spoke=true}if(opts.onLevel)opts.onLevel(Math.min(1,m/60));
     const live=peak>3;
-    if(live&&((spoke&&now-last>850)||(!spoke&&now-t0>6000))){mr.stop();return}
-    if(now-t0>(opts.max||10000)){mr.stop();return}
+    if(live&&((spoke&&now-last>(opts.silence||1800))||(!spoke&&now-t0>8000))){mr.stop();return}
+    if(now-t0>(opts.max||15000)){mr.stop();return}
     raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}catch(e){setTimeout(()=>mr.state==='recording'&&mr.stop(),7000)}
   mr.onstop=async()=>{cancelAnimationFrame(raf);if(opts.onLevel)opts.onLevel(0);try{src&&src.disconnect()}catch(e){}stream.getTracks().forEach(t=>t.stop());btn.classList.remove('on');recActive=null;
    if(peak>3&&!spoke){cb({text:'',empty:true});return}
@@ -591,7 +591,7 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
   $('sA').onclick=()=>say(first(p[0]));$('sS').onclick=()=>say(first(p[0]),true);
   let gotB=false,tries=0;
   const setT=(a,b)=>{$('spT').textContent=a;$('spS').textContent=b};
-  $('mic').onclick=function(){hear(this,{lang:'it',target:first(p[0]),pt:p[2],pr:p[1],
+  $('mic').onclick=function(){hear(this,{lang:'it',target:first(p[0]),pt:p[2],pr:p[1],silence:1500,
    onStart:()=>{setT('Ouvindo… fale agora','Quando terminar, é só parar de falar (ou toque de novo).');$('spT').insertAdjacentHTML('beforeend','<span class="lbars" id="lB"><i></i><i></i><i></i><i></i><i></i></span>')},
    onLevel:v=>drawBars($('lB'),v,22),
    onBusy:()=>setT('A Giulia está conferindo…','Só um segundinho.')},r=>{
@@ -690,7 +690,7 @@ async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando�
 function vListen(){if(!VM)return;if(vMuted){vState('idle','Microfone pausado');return}
  vState('listen','Ouvindo… pode falar');$('vBars').classList.remove('off');heardAny=false;clearTimeout(quietT);
  quietT=setTimeout(()=>{if(VM&&!heardAny&&recActive)vState('listen','Não estou captando sua voz. Fale mais alto e perto do celular')},3500);
- hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,clean:true,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
+ hear($('cMic'),{lang:listen.lang==='pt-BR'?'pt':'it',onLevel:lvl,clean:true,silence:2000,onBusy:()=>{clearTimeout(quietT);$('vBars').classList.add('off');vState('think','Entendendo…')}},async r=>{if(!VM)return;lvl(0);$('vBars').classList.add('off');const t=r.error?'':cleanTx(r.text);
   if(r.error){vState('idle','Não consegui entender. Toque na bola para tentar de novo');return}
   if(!t){vEmpty++;if(vEmpty>=3){vState('idle','Pausado. Toque na bola para continuar');return}return vListen()}
   vEmpty=0;vCap({you:t});vState('think','Giulia está pensando…');
