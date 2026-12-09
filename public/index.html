@@ -330,6 +330,23 @@ h2.ttl{font-size:clamp(28px,7vw,36px);line-height:1.05;margin:6px 0 6px;text-wra
 <div class="mbig" id="mIco"></div><h3 id="mTitle"></h3><div id="mBody"></div>
 <button class="btn" id="mOk"></button><div style="height:8px"></div><button class="btn ghost" id="mNo">Agora não</button>
 </div></div>
+<style>
+.cele{position:fixed;inset:0;z-index:45;display:grid;place-items:center;pointer-events:none}
+.cele::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(20,10,5,.45),rgba(20,10,5,.2));animation:dim 1.9s ease forwards}
+@keyframes dim{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.cele .burst{position:absolute;width:420px;height:420px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(245,197,66,.55) 0 10deg,transparent 10deg 20deg);animation:spin 3s linear infinite,fadeb 1.9s ease forwards;-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeb{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+.cphoto{position:relative;width:200px;height:200px;border-radius:50%;overflow:hidden;border:6px solid #fff;box-shadow:0 0 0 6px var(--lemon),0 20px 60px rgba(0,0,0,.35);animation:cpop 1.9s cubic-bezier(.2,1.4,.4,1) forwards}
+.cphoto img{width:100%;height:100%;object-fit:cover;animation:kb 1.9s ease-out forwards}
+@keyframes cpop{0%{transform:scale(.2) rotate(-12deg);opacity:0}18%{transform:scale(1.12) rotate(4deg);opacity:1}30%{transform:scale(1) rotate(0)}82%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:0}}
+@keyframes kb{from{transform:scale(1.35)}to{transform:scale(1.05)}}
+.ctxt{position:absolute;margin-top:270px;font-family:Fraunces;font-style:italic;font-weight:800;font-size:38px;color:#fff;-webkit-text-stroke:1.5px var(--red);text-shadow:0 4px 0 var(--red),0 8px 24px rgba(0,0,0,.35);animation:ctx 1.9s ease forwards;white-space:nowrap}
+@keyframes ctx{0%{transform:translateY(30px) scale(.5);opacity:0}25%{transform:translateY(0) scale(1.1);opacity:1}35%{transform:scale(1)}82%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+.cele .sp{position:absolute;width:14px;height:14px;background:var(--lemon);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:spk 1.6s ease-out forwards}
+@keyframes spk{0%{transform:translate(0,0) scale(0);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.4) rotate(180deg);opacity:0}}
+</style>
+<div class="cele hide" id="cele" aria-live="polite"></div>
 <canvas id="confetti" class="hide"></canvas>
 <div class="toast hide" id="toast"></div>
 
@@ -381,8 +398,8 @@ function chProg(kind,val){const D=chCur();if(!D)return;const c=S.ch.cur;
  save();
  if(c.a&&c.b>=D.need.b&&c.c>=D.need.c&&!S.ch.done[D.d]){const bonus=50+D.d*5;S.ch.done[D.d]={at:today(),pts:bonus};addPts(bonus);setTimeout(()=>celebrate(D.d,bonus),700)}
  paintStats()}
-function celebrate(d,bonus){confetti();
- modal(d===30?'Você completou os 30 dias!':'Dia '+d+' concluído!',`<p>+${bonus} pontos de bônus. ${d===30?'Bravissimo! Agora você já se vira em italiano.':'Volte amanhã para o Dia '+(d+1)+'. Não perca a sequência!'}</p>`,'Ver meu desafio',()=>show('challenge'),TROPHY,'var(--okS)','var(--ok)')}
+function celebrate(d,bonus){cheer(true,'Dia '+d+' concluído!');setTimeout(()=>{
+ modal(d===30?'Você completou os 30 dias!':'Dia '+d+' concluído!',`<p>+${bonus} pontos de bônus. ${d===30?'Bravissimo! Agora você já se vira em italiano.':'Volte amanhã para o Dia '+(d+1)+'. Não perca a sequência!'}</p>`,'Ver meu desafio',()=>show('challenge'),TROPHY,'var(--okS)','var(--ok)')},1900)}
 
 function taskRows(D,c){const sc=SC.findIndex(s=>s.u===D.u);const scn=SC[sc<0?0:sc].n;
  return[{k:'a',ico:BOOK,bg:'var(--seaS)',fg:'var(--sea)',t:(D.ph===0?'Fazer a lição ':'Refazer a lição ')+(D.u+1),s:U[D.u].t+(D.need.a>1?' · com '+D.need.a+' estrelas':''),v:c.a?1:0,n:1,btn:'Começar',go:()=>startLesson(D.u)},
@@ -408,6 +425,16 @@ function paintStats(){const lv=level();$('pXp').textContent=S.xp;$('pStreak').te
  if(st.day>30){$('hTitle').textContent='Desafio completo!';$('hTasks').innerHTML='';$('goCh').textContent='Ver meu desafio'}
  else if(st.locked){$('hTitle').textContent='Dia '+(st.day-1)+' feito!';$('hTasks').innerHTML='<li>O Dia '+st.day+' libera amanhã.</li>';$('goCh').textContent='Ver meu desafio'}
  else{const D=chCur(),rows=taskRows(D,S.ch.cur);$('hTitle').textContent='Dia '+D.d+': '+D.title;$('hTasks').innerHTML=rows.map(r=>`<li><span class="ck ${r.v>=r.n?'on':''}">${r.v>=r.n?CHECK:''}</span>${esc(r.t)}${r.n>1?` (${Math.min(r.v,r.n)}/${r.n})`:''}</li>`).join('');$('goCh').textContent='Fazer o desafio de hoje'}}
+
+/* ---------- parabéns com foto (foco no rosto) ---------- */
+const FOTOS=['fotos/1.jpg','fotos/2.jpg','fotos/3.jpg','fotos/4.jpg'];FOTOS.forEach(f=>{const i=new Image();i.src=f});
+let fotoI=Math.floor(Math.random()*FOTOS.length),celeT=0;
+function cheer(big,txt){const c=$('cele');fotoI=(fotoI+1)%FOTOS.length;
+ const words=txt||shuf(['Bravissima!','Perfetto!','Brava!','Che brava!','Parabéns!','Ottimo!','Fantastico!'])[0];
+ let sp='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,d=150+Math.random()*90;sp+=`<i class="sp" style="--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;animation-delay:${.15+Math.random()*.2}s"></i>`}
+ c.innerHTML=`<div class="burst"></div>${sp}<div class="cphoto"><img src="${FOTOS[fotoI]}" alt=""></div><div class="ctxt">${esc(words)}</div>`;
+ c.classList.remove('hide');clearTimeout(celeT);celeT=setTimeout(()=>c.classList.add('hide'),1950);
+ if(big)confetti()}
 
 /* ---------- confete ---------- */
 function confetti(){const cv=$('confetti');if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cv.classList.remove('hide');const x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
@@ -538,7 +565,7 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
  if(st.k==='intro'){g.innerHTML=`<p class="lbl">Lição ${L.u+1} de 10</p><h2 class="ttl">${esc(u.t)}</h2><p class="sub">${esc(u.sub)}</p><div class="big"><p style="margin:0">${esc(u.intro)}</p></div><div class="tip" style="margin-top:14px"><b>Como funciona:</b> você ouve, repete em voz alta e pratica 10 frases com exercícios. Leva uns 5 minutos.</div>`;setFoot('',null,'Vamos lá!');return}
  if(st.k==='end'){const pc=L.tot?Math.round(L.ok/L.tot*100):100;const stars=pc>=90?3:pc>=70?2:1;S.done[L.u]=Math.max(S.done[L.u]||0,stars);addPts(L.xp+10);
   g.innerHTML=`<div class="done-pic"><b>Bravissimo!</b><p class="stars" style="font-size:38px;margin:6px 0">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p class="q" style="margin:0">Lição ${L.u+1} concluída</p><p class="sub">Acertos: ${L.ok} de ${L.tot} (${pc}%) · +${L.xp+10} pontos</p></div><div class="card"><p class="lbl">Próximo passo</p><p style="margin:0 0 12px">Use estas frases numa conversa com a Giulia.</p><button class="btn sea" id="endChat">${CHAT}Praticar conversando</button></div>`;
-  if(stars===3)confetti();
+  setTimeout(()=>cheer(true,stars===3?'Bravissima!':'Lição concluída!'),300);
   $('endChat').onclick=()=>{const sc=SC.findIndex(s=>s.u===L.u);chatScen=sc<0?0:sc;chatFresh=true;L=null;show('chat')};
   chProg('a',{u:L.u,stars});
   setFoot('',null,L.u<U.length-1?'Próxima lição':'Ver lições');return}
@@ -559,7 +586,7 @@ function render(){const st=L.steps[L.i];$('lBar').style.width=(L.i/(L.steps.leng
    if(!r.text){setT('Não ouvi nada','Fale mais perto do celular e um pouco mais alto. Toque no microfone de novo.');return}
    m.classList.remove('hide');m.firstChild.style.width=(r.score||0)+'%';m.firstChild.style.background=r.ok?'var(--ok)':'var(--red)';
    if(r.ok){setT(shuf(['Perfetto! Parabéns!','Bravissimo! Falou certinho!','Ottimo! Pronúncia ótima!'])[0],'Você disse: “'+r.text+'”');
-    if(!gotB){gotB=true;L.xp+=3;chProg('b')}say(shuf(['Perfetto!','Bravissimo!','Ottimo!'])[0]);
+    cheer();if(!gotB){gotB=true;L.xp+=3;chProg('b')}say(shuf(['Perfetto!','Bravissimo!','Ottimo!'])[0]);
     setFoot('good','Muito bem!<small>Pode seguir para a próxima frase.</small>','Continuar');return}
    tries++;setT('Quase! Vamos corrigir','Você disse: “'+r.text+'”');
    fx.innerHTML='<b>Giulia:</b> '+esc(r.feedback||('O certo é “'+first(p[0])+'”, que se fala ['+p[1]+']. Ouça e tente de novo.'));fx.classList.remove('hide');
@@ -596,7 +623,7 @@ $('lNext').onclick=()=>{if(!L)return;const st=L.steps[L.i];
  if(isQ&&!L.checked){if(!L.answer)return;L.checked=true;let good;const p=st.p;
   if(st.k==='monte'){const said=L.answer.sel.map(i=>L.answer.toks[i]).join(' ');good=norm(said).join(' ')===norm(first(p[0])).join(' ')}
   else{good=L.answer.pick===p;L.answer.btn.classList.add(good?'good':'bad');if(!good)document.querySelectorAll('.opt').forEach((b,i)=>{if(L.answer.opts[i]===p)b.classList.add('good')})}
-  if(good){if(!st.retry){L.ok++;L.xp+=5}else L.xp+=2}
+  if(good){cheer();if(!st.retry){L.ok++;L.xp+=5}else L.xp+=2}
   else L.steps.splice(L.steps.length-1,0,Object.assign({},st,{retry:true}));
   say(first(p[0]));
   setFoot(good?'good':'bad',good?shuf(['Esatto!','Bravo!','Perfetto!','Benissimo!'])[0]+`<small>${esc(p[0])} = ${esc(p[2])}</small>`:'Quase! A resposta certa é:'+`<small>${esc(p[0])} = ${esc(p[2])}<br>Essa pergunta volta no final da lição.</small>`,'Continuar');return}
