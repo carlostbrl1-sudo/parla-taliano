@@ -661,13 +661,13 @@ function addMsg(html,cls){const d=document.createElement('div');d.className='m '
 async function turn(userText,quiet){if(busy)return null;busy=true;let out=null;document.querySelectorAll('.sugg').forEach(s=>s.remove());
  if(userText){addMsg(esc(userText),'u');hist.push({r:'Aluno',t:userText})}
  const wait=addMsg(`<div class="who">${AVS}Giulia</div><span class="dots"><span></span><span></span><span></span></span>`,'g');
- try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};['it','pt','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
+ try{const body={s:chatScen,h:hist.slice(-12)};let t=await api('chat',body);let j=parseJ(t);if(!j){t=await api('chat',body);j=parseJ(t)}if(!j||!j.it)throw{code:'parse'};['it','pt','explica','correcao','dica'].forEach(k=>{if(j[k])j[k]=noEmoji(j[k])});
   hist.push({r:'Giulia',t:j.it});if(userText){S.chats++;touchDay();addPts(3);chProg('c')}
-  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="it">${esc(j.it)}</div><div class="pt trn">${esc(j.pt)}</div>${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
+  wait.innerHTML=`<div class="who">${AVS}Giulia</div><div class="it">${esc(j.it)}</div><div class="pt trn">${esc(j.pt)}</div>${j.explica?`<div class="tip trn" style="background:var(--seaS)"><b style="color:var(--sea)">Giulia explica:</b> ${esc(j.explica)}</div>`:''}${j.correcao?`<div class="fix"><b>Correção:</b> ${esc(j.correcao)}</div>`:''}${j.dica?`<div class="tip"><b>Dica:</b> ${esc(j.dica)}</div>`:''}<button class="mini" data-say>${SPK} Ouvir</button><button class="mini" data-slow>${SLOW} Devagar</button>`;
   wait.querySelector('[data-say]').onclick=()=>say(j.it);wait.querySelector('[data-slow]').onclick=()=>say(j.it,true);
   if(Array.isArray(j.sugestoes)&&j.sugestoes.length){const s=document.createElement('div');s.className='sugg';s.innerHTML='<p class="lbl" style="width:100%;margin:0">Não sabe o que dizer? Toque numa ideia:</p>'+j.sugestoes.slice(0,3).map((x,i)=>`<button class="sg" data-i="${i}"><b>${esc(x.it)}</b><span>${esc(x.pt)}</span></button>`).join('');
    s.onclick=e=>{const b=e.target.closest('.sg');if(b){$('cIn').value=j.sugestoes[+b.dataset.i].it;$('cIn').focus();say(j.sugestoes[+b.dataset.i].it)}};$('msgs').appendChild(s);s.scrollIntoView({behavior:'smooth',block:'end'})}
-  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it,false,'it-IT').then(()=>{if($('oTr').checked&&j.pt)return say('Em português: '+j.pt,false,'pt-BR')}).then(()=>{if(j.correcao)return say('Uma correção: '+j.correcao,false,'pt-BR')})}
+  paintTr();out=j;if(!quiet&&$('oVoice').checked)say(j.it,false,'it-IT').then(()=>{if($('oTr').checked&&(j.explica||j.pt))return say(j.explica||('Em português: '+j.pt),false,'pt-BR')}).then(()=>{if(j.correcao)return say('Uma correção: '+j.correcao,false,'pt-BR')})}
  catch(e){wait.innerHTML=`<div class="who">${AVS}Giulia</div>`+(e&&e.code==='rate_limited'?'Scusa! Muitas mensagens seguidas. Espere um minutinho e tente de novo.':'Scusa, não consegui responder agora. Pode mandar de novo?')}
  busy=false;return out}
 $('cSend').onclick=()=>{const v=$('cIn').value.trim();if(!v||busy)return;$('cIn').value='';turn(v)};
@@ -681,9 +681,9 @@ function vCap(o){const c=$('vCap');let h='';if(o.you)h+=`<div class="you">Você:
 function drawBars(el,v,max){if(!el)return;const bs=el.children,n=bs.length;for(let i=0;i<n;i++){const k=1-Math.abs(i-(n-1)/2)/((n-1)/2+.5);bs[i].style.height=Math.max(4,Math.round(max*v*(.45+.55*k)*(.75+Math.random()*.5)))+'px'}}
 let heardAny=false,quietT=0;
 const lvl=v=>{$('orb').style.setProperty('--lv',v.toFixed(2));drawBars($('vBars'),v,44);if(v>.2&&!heardAny){heardAny=true;clearTimeout(quietT);if(!$('orb').classList.contains('talk'))vState('listen','Estou te ouvindo… pode continuar')}};
-async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.pt,fix:j.correcao});
+async function vSpeak(j,you){vTalking=true;vState('talk','Giulia está falando… (toque para interromper)');vCap({you,it:j.it,pt:j.explica||j.pt,fix:j.correcao});
  await say(j.it,false,'it-IT');
- if(VM&&vTalking&&vTrOn&&j.pt){await say('Em português: '+j.pt,false,'pt-BR')}
+ if(VM&&vTalking&&vTrOn&&(j.explica||j.pt)){await say(j.explica||('Em português: '+j.pt),false,'pt-BR')}
  if(VM&&vTalking&&j.correcao){await say('Uma correção: '+j.correcao,false,'pt-BR')}
  if(VM&&vTalking&&vTrOn&&j.dica){await say('Dica: '+j.dica,false,'pt-BR')}
  vTalking=false}

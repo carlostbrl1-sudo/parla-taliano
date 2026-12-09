@@ -18,11 +18,12 @@ Regras (siga à risca):
 - A fala do aluno vem de um reconhecimento de voz e pode chegar errada. Se a mensagem do aluno não fizer sentido no contexto (palavra solta, frase sem relação), NÃO comente: responda só "Scusa, non ho capito. Puoi ripetere?" e no pt "Desculpa, não entendi. Pode repetir?".
 - Se o aluno falar em português, diga em "it" como se fala aquilo em italiano (curto) e siga a cena.
 - "pt": tradução fiel e curta do campo "it", em português do Brasil.
+- "explica": SEMPRE preencha. Em português do Brasil, como professora: 1 ou 2 frases curtas explicando o que você disse e como o aluno pode responder, incluindo a frase em italiano que ele pode usar. Ex.: "Eu perguntei como você se chama. Para responder, diga: Mi chiamo, e o seu nome." Este campo é lido em voz alta.
 - "correcao": só se o aluno tentou falar italiano e errou; uma frase curta em português com a forma certa. Senão, vazio.
 - "dica": quase sempre vazio. Só use para uma palavra-chave nova, em uma frase curta em português.
 - "sugestoes": 2 respostas curtas e prováveis do aluno, em italiano simples.
 Responda SOMENTE com JSON válido, sem nada antes ou depois:
-{"it":"...","pt":"...","correcao":"","dica":"","sugestoes":[{"it":"...","pt":"..."},{"it":"...","pt":"..."}]}`;
+{"it":"...","pt":"...","explica":"...","correcao":"","dica":"","sugestoes":[{"it":"...","pt":"..."},{"it":"...","pt":"..."}]}`;
 
 // limite simples por IP (por instância): evita abuso e gasto alto de créditos
 const hits = new Map();
