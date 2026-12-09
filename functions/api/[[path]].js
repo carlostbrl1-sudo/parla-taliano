@@ -79,38 +79,32 @@ async function claude(env, system, user, maxTokens) {
   return (d.content || []).map((c) => c.text || '').join('');
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    if (request.method !== 'POST') return json({ error: 'método' }, 405);
-    if (!env.GEMINI_API_KEY && !env.ANTHROPIC_API_KEY) return json({ error: 'Falta configurar GEMINI_API_KEY (ou ANTHROPIC_API_KEY)' }, 500);
 
-    const ip = request.headers.get('cf-connecting-ip') || 'x';
-    if (limited(ip)) return json({ error: 'Muitas mensagens. Espere alguns minutos.' }, 429);
-
-    let b;
-    try { b = await request.json(); } catch { return json({ error: 'json' }, 400); }
-
-    try {
-      if (url.pathname === '/api/chat') {
-        const h = Array.isArray(b.h) ? b.h.slice(-8) : [];
-        const conv = h.map((x) => (x.r === 'Giulia' ? 'Giulia' : 'Aluno') + ': ' + clip(x.t, 400)).join('\n');
-        const user = 'Conversa até agora:\n' + (conv || '(ainda nada: comece a cena com uma saudação e uma pergunta simples)') + '\n\nAgora responda como Giulia, só com o JSON.';
-        const text = await ai(env, chatSystem(Number(b.s) || 0), user, 400, true);
-        return json({ text });
-      }
-      if (url.pathname === '/api/explain') {
-        const sys = 'Você é Giulia, professora de italiano simpática, explicando a um brasileiro iniciante. Responda em português do Brasil, em no máximo 3 frases curtas e simples, sem títulos e sem markdown.';
-        const user = `Explique como funciona a frase italiana "${clip(b.it, 200)}" (tradução: "${clip(b.pt, 200)}"): o sentido de cada palavra importante e uma variação útil.`;
-        const text = await ai(env, sys, user, 250, false);
-        return json({ text });
-      }
-      return json({ error: 'rota' }, 404);
-    } catch (e) {
-      console.log(String(e));
-      if (e.rate) return json({ error: 'Limite da IA atingido. Tente em instantes.' }, 429);
-      return json({ error: 'Falha ao falar com a IA' }, 502);
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  if (request.method !== 'POST') return json({ error: 'método' }, 405);
+  if (!env.GEMINI_API_KEY && !env.ANTHROPIC_API_KEY) return json({ error: 'Falta configurar GEMINI_API_KEY (ou ANTHROPIC_API_KEY)' }, 500);
+  const ip = request.headers.get('cf-connecting-ip') || 'x';
+  if (limited(ip)) return json({ error: 'Muitas mensagens. Espere alguns minutos.' }, 429);
+  let b;
+  try { b = await request.json(); } catch { return json({ error: 'json' }, 400); }
+  try {
+    if (url.pathname === '/api/chat') {
+      const h = Array.isArray(b.h) ? b.h.slice(-8) : [];
+      const conv = h.map((x) => (x.r === 'Giulia' ? 'Giulia' : 'Aluno') + ': ' + clip(x.t, 400)).join('\n');
+      const user = 'Conversa até agora:\n' + (conv || '(ainda nada: comece a cena com uma saudação e uma pergunta simples)') + '\n\nAgora responda como Giulia, só com o JSON.';
+      return json({ text: await ai(env, chatSystem(Number(b.s) || 0), user, 400, true) });
     }
-  },
-};
+    if (url.pathname === '/api/explain') {
+      const sys = 'Você é Giulia, professora de italiano simpática, explicando a um brasileiro iniciante. Responda em português do Brasil, em no máximo 3 frases curtas e simples, sem títulos e sem markdown.';
+      const user = `Explique como funciona a frase italiana "${clip(b.it, 200)}" (tradução: "${clip(b.pt, 200)}"): o sentido de cada palavra importante e uma variação útil.`;
+      return json({ text: await ai(env, sys, user, 250, false) });
+    }
+    return json({ error: 'rota' }, 404);
+  } catch (e) {
+    console.log(String(e));
+    if (e.rate) return json({ error: 'Limite da IA atingido. Tente em instantes.' }, 429);
+    return json({ error: 'Falha ao falar com a IA' }, 502);
+  }
+}
